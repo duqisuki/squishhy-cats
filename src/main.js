@@ -3,25 +3,74 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { SquishyJellyEngine, PHYSICS_PRESETS } from './jellyEngine.js';
+import { SquishyJellyEngine } from './jellyEngine.js';
 import { CatAudioEngine } from './catAudio.js';
+import {
+  SUPPORTED_LANGS,
+  detectBrowserLanguage,
+  saveLanguagePreference,
+  getDict,
+} from './i18n.js';
 
 // =========================================================================
-// Zone-aware cute Russian micro-reactions!
+// Playable Cat Roster (Cat #1 is ALWAYS the 1-to-1 Black Cat "Тостер" / "Toaster"!)
 // =========================================================================
-const ZONE_PHRASES = {
-  nose: ['Буп! 🖤', 'Носик-кнопка!', 'Пип! ✨', 'Не тыкай в нос 😼'],
-  cheeks: ['Щёчки-моти! 🍡', 'Муррр~ 💛', 'Мягко!', 'Жмяк-жмяк!'],
-  chin_locket: ['Белый подбородок! 🤍', 'Почеши горлышко~', 'Мурр-мурр!'],
-  white_toe: ['Белый пальчик! 🤍🐾', 'Фирменная лапка!', 'Не щекочи пальчик!'],
-  paws: ['Лапки-тянучки! 🐾', 'Длинные лапки!', 'Мягкие подушечки~'],
-  legs: ['Лапка-желейка!', 'Тянууучки~', 'Бум-брынь!'],
-  ears: ['Ушко-вертолёт! ✈️', 'Шевелит ушком~', 'Мяу?'],
-  head: ['Погладь ещё! 💛', 'Мурр~', 'Спокойный босс 😼'],
-  haunches: ['Плюшевая булочка! 🍞', 'Желейная попка!', 'Сквиииш! 🍮'],
-  tail: ['Хвостик! 🐈‍⬛', 'Пружинка~', 'Мррр?'],
-  back: ['Сквиш-желе! 🍮', 'Муррр~ 💛', 'Жмяк!', 'Мягчайший кот!'],
-};
+const CAT_ROSTER = [
+  {
+    id: 'toaster',
+    featured: true,
+    locked: false,
+    thumbPhoto: './refs/cat_front.jpg',
+    material: 'realistic',
+    physics: 'jelly',
+    env: 'cozy',
+    cushion: true,
+    pitch: 1.0,
+  },
+  {
+    id: 'gummy',
+    featured: false,
+    locked: false,
+    thumbVariant: 'variant-gummy',
+    thumbEmoji: '🍇',
+    material: 'gummy',
+    physics: 'jelly',
+    env: 'neon',
+    cushion: false,
+    pitch: 1.24,
+  },
+  {
+    id: 'mochi',
+    featured: false,
+    locked: false,
+    thumbVariant: 'variant-mochi',
+    thumbEmoji: '🍡',
+    material: 'mochi',
+    physics: 'mochi',
+    env: 'daylight',
+    cushion: true,
+    pitch: 1.12,
+  },
+  {
+    id: 'caramel',
+    featured: false,
+    locked: false,
+    thumbVariant: 'variant-caramel',
+    thumbEmoji: '🍮',
+    material: 'caramel',
+    physics: 'trampoline',
+    env: 'cozy',
+    cushion: true,
+    pitch: 1.06,
+  },
+  {
+    id: 'soon',
+    featured: false,
+    locked: true,
+    thumbVariant: 'variant-soon',
+    thumbEmoji: '✨',
+  },
+];
 
 const CAMERA_VIEWS = {
   hero:  { pos: [0.44, 0.44, 0.94], target: [-0.01, 0.11, 0.06] },
@@ -75,10 +124,25 @@ const ENVIRONMENTS = {
 };
 
 // =========================================================================
-// App Bootstrap
+// State & DOM Refs
 // =========================================================================
+let currentLang = detectBrowserLanguage();
+let activeCatId = 'toaster';
+let activeCatPitch = 1.0;
+let modelsLoaded = false;
+let waitingForModelAfterPick = false;
+
 const canvas = document.getElementById('scene-canvas');
 const fxLayer = document.getElementById('fx-layer');
+const selectorOverlay = document.getElementById('cat-selector');
+const catGridEl = document.getElementById('cat-grid');
+const selectorLangPills = document.getElementById('selector-lang-pills');
+const hudLangBtn = document.getElementById('btn-hud-lang');
+const hudLangFlag = document.getElementById('hud-lang-flag');
+const hudLangCode = document.getElementById('hud-lang-code');
+const hudLangMenu = document.getElementById('hud-lang-menu');
+const activeCatSubEl = document.getElementById('active-cat-sub');
+
 const loaderEl = document.getElementById('loader');
 const progressFill = document.getElementById('progress-fill');
 const progressLabel = document.getElementById('progress-label');
@@ -86,11 +150,22 @@ const squishCounterEl = document.getElementById('squish-counter');
 const moodEmojiEl = document.getElementById('mood-emoji');
 const moodTextEl = document.getElementById('mood-text');
 
+const chkCushion = document.getElementById('chk-cushion');
+const slJelliness = document.getElementById('sl-jelliness');
+const slBounciness = document.getElementById('sl-bounciness');
+const slRadius = document.getElementById('sl-radius');
+const valJelliness = document.getElementById('val-jelliness');
+const valBounciness = document.getElementById('val-bounciness');
+const valRadius = document.getElementById('val-radius');
+
+// =========================================================================
+// Three.js Renderer, Scene & Lighting
+// =========================================================================
 const renderer = new THREE.WebGLRenderer({
   canvas,
   antialias: true,
   alpha: false,
-  preserveDrawingBuffer: true, // Enables crisp PNG snapshot download!
+  preserveDrawingBuffer: true,
   powerPreference: 'high-performance',
 });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -103,14 +178,12 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
 
-// Crisp studio environment reflections (makes glossy feline eyes, nose, and velvet black fur shine!)
 const pmrem = new THREE.PMREMGenerator(renderer);
 const roomEnv = new RoomEnvironment();
 scene.environment = pmrem.fromScene(roomEnv, 0.04).texture;
 scene.environmentIntensity = 0.45;
 roomEnv.dispose();
 
-// Radial studio backdrop texture
 function makeBackdropTexture(topHex, botHex) {
   const c = document.createElement('canvas');
   c.width = 512;
@@ -134,12 +207,11 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.065;
 controls.minDistance = 0.34;
 controls.maxDistance = 2.4;
-controls.maxPolarAngle = Math.PI * 0.88; // Allow orbiting underneath to admire the cute toe beans!
+controls.maxPolarAngle = Math.PI * 0.88;
 controls.target.set(...CAMERA_VIEWS.hero.target);
 controls.update();
 
-// Studio 4-light setup tuned specifically for rich jet-black cat fur readability!
-const hemiLight = new THREE.HemisphereLight(0xffe9d4, 0x2b2429, 0.78);
+const hemiLight = new THREE.HemisphereLight(0xffe6cc, 0x221d24, 0.58);
 scene.add(hemiLight);
 
 const keyLight = new THREE.DirectionalLight(0xfff1e0, 2.15);
@@ -157,21 +229,18 @@ keyLight.shadow.normalBias = 0.014;
 keyLight.shadow.radius = 4;
 scene.add(keyLight);
 
-const fillLight = new THREE.DirectionalLight(0xbfd8ff, 1.25);
+const fillLight = new THREE.DirectionalLight(0xb7d2ff, 0.95);
 fillLight.position.set(-1.7, 1.1, 1.0);
 scene.add(fillLight);
 
-// Strong rim light separates the velvety black cat silhouette cleanly against every backdrop!
-const rimLight = new THREE.DirectionalLight(0xffd2a8, 2.65);
+const rimLight = new THREE.DirectionalLight(0xffcfa6, 2.35);
 rimLight.position.set(-0.3, 1.6, -2.1);
 scene.add(rimLight);
 
-// Soft subtle front eye-catch light so the olive-green eyes sparkle!
 const eyeGlintLight = new THREE.PointLight(0xffffff, 0.55, 2.8);
 eyeGlintLight.position.set(-0.22, 0.42, 0.92);
 scene.add(eyeGlintLight);
 
-// Ground soft contact shadow disc (stays crisp even if floral cushion is hidden!)
 const shadowCanvas = document.createElement('canvas');
 shadowCanvas.width = 256;
 shadowCanvas.height = 256;
@@ -190,10 +259,9 @@ const contactShadow = new THREE.Mesh(
 );
 contactShadow.rotation.x = -Math.PI / 2;
 contactShadow.position.set(0, -0.004, 0.04);
-contactShadow.visible = false; // Cushion receives real soft PCF shadow; show disc only when cushion is hidden!
+contactShadow.visible = false;
 scene.add(contactShadow);
 
-// Hover tactile preview ring on the cat's surface!
 const hoverRing = new THREE.Mesh(
   new THREE.RingGeometry(0.022, 0.029, 32),
   new THREE.MeshBasicMaterial({
@@ -221,11 +289,15 @@ function applyEnvironment(envKey) {
   hemiLight.color.setHex(env.hemiSky);
   hemiLight.groundColor.setHex(env.hemiGround);
   hemiLight.intensity = env.hemiInt;
+
+  document.querySelectorAll('#env-modes .chip').forEach((b) => {
+    b.classList.toggle('active', b.dataset.env === envKey);
+  });
 }
 applyEnvironment('cozy');
 
 // =========================================================================
-// Load Blender GLB Models (cat_squishy.glb + floral_cushion.glb)
+// Load Blender Hunyuan3D GLB Models (preloaded smoothly in background!)
 // =========================================================================
 const audio = new CatAudioEngine();
 const loader = new GLTFLoader();
@@ -237,14 +309,13 @@ let catMeshesForRaycast = [];
 let originalBodyMaterial = null;
 let gummyBodyMaterial = null;
 let mochiBodyMaterial = null;
+let caramelBodyMaterial = null;
 let bodyMeshObj = null;
 
-let interactionMode = 'knead'; // 'knead' | 'poke' | 'stretch' | 'orbit'
+let interactionMode = 'knead';
 let squishCount = 0;
 let lastInteractionTime = 0;
 let currentMood = 'calm';
-
-// Smooth camera transition target
 let camLerp = null;
 
 function setProgress(pct, text) {
@@ -252,9 +323,50 @@ function setProgress(pct, text) {
   progressLabel.textContent = text || `${Math.round(pct)}%`;
 }
 
+function applyCatMaterial(matKey) {
+  if (!bodyMeshObj) return;
+  if (matKey === 'realistic') bodyMeshObj.material = originalBodyMaterial;
+  else if (matKey === 'gummy') bodyMeshObj.material = gummyBodyMaterial;
+  else if (matKey === 'mochi') bodyMeshObj.material = mochiBodyMaterial;
+  else if (matKey === 'caramel') bodyMeshObj.material = caramelBodyMaterial;
+
+  document.querySelectorAll('#material-modes .chip').forEach((b) => {
+    b.classList.toggle('active', b.dataset.mat === matKey);
+  });
+}
+
+function applyCatProfile(catId, triggerWelcome = false) {
+  const cfg = CAT_ROSTER.find((c) => c.id === catId && !c.locked) || CAT_ROSTER[0];
+  activeCatId = cfg.id;
+  activeCatPitch = cfg.pitch || 1.0;
+
+  applyCatMaterial(cfg.material);
+  applyEnvironment(cfg.env);
+
+  if (cushionRoot) cushionRoot.visible = cfg.cushion;
+  contactShadow.visible = !cfg.cushion;
+  chkCushion.checked = cfg.cushion;
+
+  if (jellyEngine) {
+    jellyEngine.applyPreset(cfg.physics);
+    syncSlidersFromParams();
+    document.querySelectorAll('#physics-presets .chip').forEach((b) => {
+      b.classList.toggle('active', b.dataset.preset === cfg.physics);
+    });
+    if (triggerWelcome) {
+      jellyEngine.resetDeformation();
+      setTimeout(() => jellyEngine.triggerWholeJiggle(), 140);
+    }
+  }
+
+  updateActiveCatHeader();
+  renderCatGrid();
+}
+
 async function loadModels() {
   try {
-    setProgress(18, 'Загружаем 3D-модель кота…');
+    const dict = getDict(currentLang);
+    setProgress(18, dict.loadingCat);
     const catGltf = await new Promise((resolve, reject) => {
       loader.load(
         './models/cat_squishy.glb',
@@ -281,46 +393,57 @@ async function loadModels() {
       const n = obj.name.toLowerCase();
       const mat = obj.material;
       if (mat && mat.isMeshStandardMaterial) {
-        // Identify primary fur body mesh for rich material mode switching
         if (n.includes('body') || n.includes('torso') || n.includes('hunyuan') || obj.geometry.attributes.position.count > 5000) {
           bodyMeshObj = obj;
-          // Preserve Hunyuan3D photorealistic deep jet-black fur texture with subtle studio sheen!
           mat.envMapIntensity = 0.28;
           mat.roughness = 0.84;
           mat.needsUpdate = true;
           originalBodyMaterial = mat;
 
-          // Build glossy translucent Blackberry Gummy Jelly material preserving 1-to-1 white markings!
           gummyBodyMaterial = new THREE.MeshPhysicalMaterial({
             map: mat.map,
             normalMap: mat.normalMap,
-            normalScale: new THREE.Vector2(0.35, 0.35),
-            color: new THREE.Color(0x9a88c8),
+            color: new THREE.Color(0xb096f5),
             roughness: 0.08,
             metalness: 0.02,
             clearcoat: 1.0,
             clearcoatRoughness: 0.04,
-            transmission: 0.56,
+            transmission: 0.58,
             thickness: 0.35,
             ior: 1.44,
-            attenuationColor: new THREE.Color(0x523482),
+            attenuationColor: new THREE.Color(0x5e34a8),
             attenuationDistance: 0.25,
-            sheen: 0.6,
-            sheenColor: new THREE.Color(0xc5b8ff),
+            sheen: 0.65,
+            sheenColor: new THREE.Color(0xd5c4ff),
             envMapIntensity: 1.45,
           });
 
-          // Build ultra-soft matte Mochi Squish toy material preserving all markings!
           mochiBodyMaterial = new THREE.MeshPhysicalMaterial({
             map: mat.map,
-            color: new THREE.Color(0xc8c2d8),
-            roughness: 0.78,
+            color: new THREE.Color(0xeae2dc),
+            emissive: new THREE.Color(0x28211f),
+            emissiveIntensity: 0.55,
+            roughness: 0.82,
             metalness: 0.0,
-            sheen: 0.95,
-            sheenRoughness: 0.45,
-            sheenColor: new THREE.Color(0xffe7d6),
-            clearcoat: 0.08,
-            envMapIntensity: 0.75,
+            sheen: 1.0,
+            sheenRoughness: 0.42,
+            sheenColor: new THREE.Color(0xffefe2),
+            clearcoat: 0.06,
+            envMapIntensity: 0.68,
+          });
+
+          caramelBodyMaterial = new THREE.MeshPhysicalMaterial({
+            map: mat.map,
+            color: new THREE.Color(0xffb45c),
+            emissive: new THREE.Color(0x3a1c06),
+            emissiveIntensity: 0.55,
+            roughness: 0.22,
+            metalness: 0.06,
+            clearcoat: 0.88,
+            clearcoatRoughness: 0.12,
+            sheen: 0.5,
+            sheenColor: new THREE.Color(0xffe1a8),
+            envMapIntensity: 1.25,
           });
         } else if (n.includes('eye')) {
           mat.roughness = 0.03;
@@ -333,7 +456,7 @@ async function loadModels() {
     scene.add(catRoot);
     jellyEngine = new SquishyJellyEngine(catRoot);
 
-    setProgress(85, 'Загружаем цветочную подушку…');
+    setProgress(85, getDict(currentLang).loadingCushion);
     const cushGltf = await new Promise((resolve, reject) => {
       loader.load('./models/floral_cushion.glb', resolve, undefined, reject);
     });
@@ -343,7 +466,6 @@ async function loadModels() {
         o.receiveShadow = true;
         o.castShadow = true;
         if (o.material && o.material.isMeshStandardMaterial) {
-          // Rich warm vintage rose blanket tone (prevents blowout under studio lights!)
           o.material.color.setHex(0xb8a89c);
           o.material.roughness = 0.94;
           o.material.envMapIntensity = 0.35;
@@ -353,21 +475,169 @@ async function loadModels() {
     });
     scene.add(cushionRoot);
 
-    setProgress(100, 'Готово!');
-    setTimeout(() => {
-      loaderEl.classList.add('hidden');
-      // Playful welcome bounce so the user immediately sees the cat is squishy jelly!
+    modelsLoaded = true;
+    setProgress(100, getDict(currentLang).loadingDone);
+    applyCatProfile(activeCatId, false);
+
+    if (waitingForModelAfterPick) {
+      waitingForModelAfterPick = false;
       setTimeout(() => {
+        loaderEl.classList.add('hidden');
         jellyEngine.triggerWholeJiggle();
-      }, 220);
-    }, 220);
+      }, 160);
+    }
   } catch (err) {
-    console.error('Ошибка загрузки GLB:', err);
-    progressLabel.textContent = 'Ошибка загрузки 3D-модели: ' + err.message;
+    console.error('GLB Load Error:', err);
+    progressLabel.textContent = getDict(currentLang).loadingError + err.message;
   }
 }
 
-loadModels();
+// =========================================================================
+// i18n Rendering & Cat Selection UI
+// =========================================================================
+function updateActiveCatHeader() {
+  const dict = getDict(currentLang);
+  const catInfo = dict.cats[activeCatId] || dict.cats.toaster;
+  activeCatSubEl.textContent = `${catInfo.name} • ${catInfo.subtitle}`;
+  document.title = `${dict.siteTitle} — ${catInfo.name}`;
+}
+
+function renderLanguageControls() {
+  // 1. Clean universal language pills in the welcome selector (no Windows flag-letter duplication!)
+  selectorLangPills.innerHTML = '';
+  for (const l of SUPPORTED_LANGS) {
+    const btn = document.createElement('button');
+    btn.className = `lang-pill-btn${l.code === currentLang ? ' active' : ''}`;
+    btn.type = 'button';
+    btn.dataset.lang = l.code;
+    btn.title = l.native;
+    btn.textContent = l.label;
+    btn.addEventListener('click', () => setLanguage(l.code, true));
+    selectorLangPills.appendChild(btn);
+  }
+
+  // 2. HUD dropdown trigger & menu
+  const curMeta = SUPPORTED_LANGS.find((l) => l.code === currentLang) || SUPPORTED_LANGS[0];
+  hudLangFlag.textContent = '🌐';
+  hudLangCode.textContent = curMeta.label;
+
+  hudLangMenu.innerHTML = '';
+  for (const l of SUPPORTED_LANGS) {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = `lang-menu-item${l.code === currentLang ? ' active' : ''}`;
+    item.dataset.lang = l.code;
+    item.innerHTML = `<span style="opacity:0.65;min-width:22px;font-size:11px">${l.label}</span><span>${l.native}</span>`;
+    item.addEventListener('click', () => {
+      setLanguage(l.code, true);
+      hudLangMenu.classList.add('hidden');
+    });
+    hudLangMenu.appendChild(item);
+  }
+}
+
+function renderCatGrid() {
+  const dict = getDict(currentLang);
+  catGridEl.innerHTML = '';
+
+  for (const cat of CAT_ROSTER) {
+    const info = dict.cats[cat.id];
+    if (!info) continue;
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'cat-card';
+    card.dataset.catId = cat.id;
+    if (cat.featured) card.classList.add('featured');
+    if (cat.locked) card.classList.add('locked');
+    if (!cat.locked && cat.id === activeCatId) card.classList.add('selected');
+
+    const badgeHtml = cat.featured
+      ? `<span class="cat-card-badge">${dict.selectFeaturedBadge}</span>`
+      : cat.locked
+        ? `<span class="cat-card-badge muted">${dict.selectSoonBadge}</span>`
+        : '';
+
+    const thumbHtml = cat.thumbPhoto
+      ? `<div class="cat-thumb"><img src="${cat.thumbPhoto}" alt="${info.name}" /></div>`
+      : `<div class="cat-thumb ${cat.thumbVariant || ''}"><span class="cat-thumb-emoji">${cat.thumbEmoji || '🐱'}</span></div>`;
+
+    const tagsHtml = (info.tags || [])
+      .map((t) => `<span class="cat-tag">${t}</span>`)
+      .join('');
+
+    const ctaHtml = cat.locked
+      ? `<div class="cat-play-cta">${dict.selectSoonBadge}</div>`
+      : `<div class="cat-play-cta">${dict.selectPlayBtn} →</div>`;
+
+    card.innerHTML = `
+      ${badgeHtml}
+      ${thumbHtml}
+      <div class="cat-card-title-row">
+        <span class="cat-card-name">${info.name}</span>
+      </div>
+      <div class="cat-card-subtitle">${info.subtitle}</div>
+      <p class="cat-card-desc">${info.desc}</p>
+      ${tagsHtml ? `<div class="cat-tags">${tagsHtml}</div>` : ''}
+      ${ctaHtml}
+    `;
+
+    if (!cat.locked) {
+      card.addEventListener('click', () => enterPlaygroundWithCat(cat.id));
+    }
+
+    catGridEl.appendChild(card);
+  }
+}
+
+function enterPlaygroundWithCat(catId) {
+  audio.unlock();
+  selectorOverlay.classList.add('hidden');
+  applyCatProfile(catId, modelsLoaded);
+
+  if (!modelsLoaded) {
+    waitingForModelAfterPick = true;
+    loaderEl.classList.remove('hidden');
+  } else {
+    audio.playSquish(0.7, activeCatPitch);
+  }
+}
+
+function setLanguage(langCode, persist = false) {
+  const dict = getDict(langCode);
+  currentLang = langCode;
+  if (persist) saveLanguagePreference(langCode);
+
+  document.documentElement.lang = langCode;
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n;
+    if (dict[key] !== undefined) el.textContent = dict[key];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+    const key = el.dataset.i18nHtml;
+    if (dict[key] !== undefined) el.innerHTML = dict[key];
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    const key = el.dataset.i18nTitle;
+    if (dict[key] !== undefined) el.title = dict[key];
+  });
+
+  // Update radius unit & mood text immediately
+  if (jellyEngine) {
+    valRadius.textContent = `${Number(jellyEngine.params.radius).toFixed(2)}${dict.unitMeter}`;
+  } else {
+    valRadius.textContent = `0.12${dict.unitMeter}`;
+  }
+
+  const moodPair = dict.moods[currentMood] || dict.moods.calm;
+  moodEmojiEl.textContent = moodPair[0];
+  moodTextEl.textContent = moodPair[1];
+
+  updateActiveCatHeader();
+  renderLanguageControls();
+  renderCatGrid();
+}
 
 // =========================================================================
 // Visual Comic Popups & Cute Particles
@@ -404,7 +674,8 @@ function bumpSquishCounter(zone, clientX, clientY, showPopup = true) {
   lastInteractionTime = performance.now();
 
   if (showPopup && clientX !== null) {
-    const list = ZONE_PHRASES[zone] || ZONE_PHRASES.back;
+    const dict = getDict(currentLang);
+    const list = dict.zones[zone] || dict.zones.back;
     const phrase = list[Math.floor(Math.random() * list.length)];
     spawnPopText(clientX, clientY, phrase);
     const icons =
@@ -426,19 +697,14 @@ function updateMoodDisplay(energy) {
   if (nextMood === currentMood) return;
   currentMood = nextMood;
 
-  const map = {
-    calm:  ['😼', 'Спокойный босс'],
-    purr:  ['😻', 'Мурлычет от кайфа~'],
-    jelly: ['🍮', 'Супер-сквиш желе!'],
-    happy: ['😺', 'Довольный котик'],
-  };
-  const [emoji, label] = map[nextMood];
+  const dict = getDict(currentLang);
+  const [emoji, label] = dict.moods[nextMood] || dict.moods.calm;
   moodEmojiEl.textContent = emoji;
   moodTextEl.textContent = label;
 }
 
 // =========================================================================
-// Raycasting & Tactile Pointer Interaction (Squish on cat / Orbit on background!)
+// Raycasting & Tactile Pointer Interaction
 // =========================================================================
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2();
@@ -464,15 +730,14 @@ function raycastCat() {
 }
 
 canvas.addEventListener('pointerdown', (e) => {
-  // Right-click or middle-click ALWAYS orbits/pans camera
+  if (!selectorOverlay.classList.contains('hidden')) return;
   if (e.button !== 0 || interactionMode === 'orbit' || !jellyEngine) return;
 
   audio.unlock();
   updatePointerNDC(e);
   const hit = raycastCat();
-  if (!hit) return; // Dragging outside the cat smoothly orbits OrbitControls!
+  if (!hit) return;
 
-  // Pointer hit the cat! Temporarily disable OrbitControls so dragging squishes/kneads the cat!
   isPointerDownOnCat = true;
   activePointerId = e.pointerId;
   controls.enabled = false;
@@ -483,7 +748,6 @@ canvas.addEventListener('pointerdown', (e) => {
     ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize()
     : camera.position.clone().sub(hit.point).normalize();
 
-  // Set drag plane perpendicular to camera passing through hit point
   const camDir = new THREE.Vector3();
   camera.getWorldDirection(camDir);
   dragPlane.setFromNormalAndCoplanarPoint(camDir.negate(), hit.point);
@@ -491,14 +755,14 @@ canvas.addEventListener('pointerdown', (e) => {
 
   if (interactionMode === 'poke') {
     const zone = jellyEngine.addPoke(hit.point, worldNormal, 1.32);
-    audio.playSquish(0.95, zone === 'nose' ? 1.35 : 1.0);
+    audio.playSquish(0.95, (zone === 'nose' ? 1.35 : 1.0) * activeCatPitch);
     if (zone === 'nose' || zone === 'white_toe' || Math.random() < 0.45) {
       audio.playZoneReaction(zone);
     }
     bumpSquishCounter(zone, e.clientX, e.clientY, true);
   } else {
     const zone = jellyEngine.startGrab(hit.point, worldNormal, interactionMode);
-    audio.playSquish(0.72, 0.95);
+    audio.playSquish(0.72, 0.95 * activeCatPitch);
     if (zone === 'nose' || zone === 'white_toe' || Math.random() < 0.35) {
       audio.playZoneReaction(zone);
     }
@@ -516,14 +780,13 @@ canvas.addEventListener('pointermove', (e) => {
 
   if (isPointerDownOnCat && e.pointerId === activePointerId && jellyEngine) {
     if (interactionMode === 'poke') {
-      // Rapid continuous poking if dragging in poke mode!
       const hit = raycastCat();
       if (hit && performance.now() - lastPopupTime > 120) {
         const wn = hit.face
           ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize()
           : new THREE.Vector3(0, 1, 0);
         jellyEngine.addPoke(hit.point, wn, 0.85);
-        audio.playSquish(0.65, 1.08);
+        audio.playSquish(0.65, 1.08 * activeCatPitch);
         lastPopupTime = performance.now();
       }
       return;
@@ -539,20 +802,18 @@ canvas.addEventListener('pointermove', (e) => {
           : null;
       jellyEngine.updateGrab(delta, hit ? hit.point : null, wn);
 
-      // Modulate cozy purr while kneading!
       const speed = delta.length();
       audio.setPurrIntensity(Math.min(1.0, 0.35 + speed * 4.0));
       jellyEngine.purrTremor = Math.min(1.0, 0.4 + speed * 4.5);
       if (hit && performance.now() - lastPopupTime > 260) {
-        audio.playSquish(0.45, 0.9 + Math.random() * 0.2);
+        audio.playSquish(0.45, (0.9 + Math.random() * 0.2) * activeCatPitch);
         lastPopupTime = performance.now();
       }
     }
     return;
   }
 
-  // Hover tactile ring preview over cat surface
-  if (interactionMode !== 'orbit' && catMeshesForRaycast.length) {
+  if (selectorOverlay.classList.contains('hidden') && interactionMode !== 'orbit' && catMeshesForRaycast.length) {
     const hit = raycastCat();
     if (hit) {
       canvas.classList.add('on-cat');
@@ -582,7 +843,7 @@ function endCatPointer(e) {
   if (jellyEngine) {
     if (interactionMode !== 'poke') {
       jellyEngine.releaseGrab();
-      audio.playSquish(0.68, 1.18);
+      audio.playSquish(0.68, 1.18 * activeCatPitch);
     }
     jellyEngine.purrTremor = 0;
   }
@@ -596,6 +857,22 @@ window.addEventListener('blur', () => endCatPointer(null));
 // =========================================================================
 // UI Controls Wiring
 // =========================================================================
+document.getElementById('btn-switch-cat').addEventListener('click', () => {
+  renderCatGrid();
+  selectorOverlay.classList.remove('hidden');
+  hoverRing.material.opacity = 0;
+});
+
+hudLangBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  hudLangMenu.classList.toggle('hidden');
+});
+window.addEventListener('click', (e) => {
+  if (!hudLangMenu.classList.contains('hidden') && !e.target.closest('.lang-dropdown-wrap')) {
+    hudLangMenu.classList.add('hidden');
+  }
+});
+
 function setMode(mode) {
   interactionMode = mode;
   document.querySelectorAll('#interaction-modes .dock-btn').forEach((btn) => {
@@ -608,7 +885,6 @@ document.querySelectorAll('#interaction-modes .dock-btn').forEach((btn) => {
   btn.addEventListener('click', () => setMode(btn.dataset.mode));
 });
 
-// Slam & Jiggle & Reset buttons
 document.getElementById('btn-slam').addEventListener('click', () => {
   if (!jellyEngine) return;
   audio.unlock();
@@ -620,7 +896,7 @@ document.getElementById('btn-jiggle').addEventListener('click', () => {
   if (!jellyEngine) return;
   audio.unlock();
   jellyEngine.triggerWholeJiggle();
-  audio.playSquish(1.0, 0.88);
+  audio.playSquish(1.0, 0.88 * activeCatPitch);
   bumpSquishCounter('back', window.innerWidth * 0.5, window.innerHeight * 0.42, true);
 });
 
@@ -629,7 +905,6 @@ document.getElementById('btn-reset').addEventListener('click', () => {
   flyCameraTo('hero');
 });
 
-// Audio toggle
 const btnAudio = document.getElementById('btn-audio');
 const audioIcon = document.getElementById('audio-icon');
 btnAudio.addEventListener('click', () => {
@@ -640,13 +915,12 @@ btnAudio.addEventListener('click', () => {
   audioIcon.textContent = next ? '🔊' : '🔇';
 });
 
-// Photo compare widget
 const compareCard = document.getElementById('compare-card');
 const btnCompare = document.getElementById('btn-compare');
 const compareImg = document.getElementById('compare-img');
 btnCompare.addEventListener('click', () => {
-  const open = compareCard.classList.toggle('hidden');
-  btnCompare.classList.toggle('active', !open);
+  const closed = compareCard.classList.toggle('hidden');
+  btnCompare.classList.toggle('active', !closed);
 });
 document.getElementById('btn-compare-close').addEventListener('click', () => {
   compareCard.classList.add('hidden');
@@ -660,7 +934,6 @@ document.querySelectorAll('.compare-tab').forEach((tab) => {
   });
 });
 
-// Settings drawer
 const settingsDrawer = document.getElementById('settings-drawer');
 const btnDrawer = document.getElementById('btn-drawer');
 btnDrawer.addEventListener('click', () => {
@@ -672,22 +945,15 @@ document.getElementById('btn-drawer-close').addEventListener('click', () => {
   btnDrawer.classList.remove('active');
 });
 
-// Physics presets & sliders
-const slJelliness = document.getElementById('sl-jelliness');
-const slBounciness = document.getElementById('sl-bounciness');
-const slRadius = document.getElementById('sl-radius');
-const valJelliness = document.getElementById('val-jelliness');
-const valBounciness = document.getElementById('val-bounciness');
-const valRadius = document.getElementById('val-radius');
-
 function syncSlidersFromParams() {
   if (!jellyEngine) return;
+  const dict = getDict(currentLang);
   slJelliness.value = jellyEngine.params.jelliness;
   slBounciness.value = jellyEngine.params.bounciness;
   slRadius.value = jellyEngine.params.radius;
   valJelliness.textContent = Number(jellyEngine.params.jelliness).toFixed(2);
   valBounciness.textContent = Number(jellyEngine.params.bounciness).toFixed(2);
-  valRadius.textContent = `${Number(jellyEngine.params.radius).toFixed(2)}м`;
+  valRadius.textContent = `${Number(jellyEngine.params.radius).toFixed(2)}${dict.unitMeter}`;
 }
 
 document.querySelectorAll('#physics-presets .chip').forEach((btn) => {
@@ -698,7 +964,7 @@ document.querySelectorAll('#physics-presets .chip').forEach((btn) => {
       jellyEngine.applyPreset(btn.dataset.preset);
       syncSlidersFromParams();
       jellyEngine.triggerWholeJiggle();
-      audio.playSquish(0.8, 1.05);
+      audio.playSquish(0.8, 1.05 * activeCatPitch);
     }
   });
 });
@@ -715,36 +981,23 @@ slBounciness.addEventListener('input', () => {
 });
 slRadius.addEventListener('input', () => {
   const v = parseFloat(slRadius.value);
-  valRadius.textContent = `${v.toFixed(2)}м`;
+  valRadius.textContent = `${v.toFixed(2)}${getDict(currentLang).unitMeter}`;
   if (jellyEngine) jellyEngine.params.radius = v;
 });
 
-// Material switcher
 document.querySelectorAll('#material-modes .chip').forEach((btn) => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('#material-modes .chip').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-    if (!bodyMeshObj) return;
-    const mode = btn.dataset.mat;
-    if (mode === 'realistic') bodyMeshObj.material = originalBodyMaterial;
-    else if (mode === 'gummy') bodyMeshObj.material = gummyBodyMaterial;
-    else if (mode === 'mochi') bodyMeshObj.material = mochiBodyMaterial;
+    applyCatMaterial(btn.dataset.mat);
     if (jellyEngine) jellyEngine.triggerWholeJiggle();
-    audio.playSquish(0.75, 1.15);
+    audio.playSquish(0.75, 1.15 * activeCatPitch);
   });
 });
 
-// Environment switcher
 document.querySelectorAll('#env-modes .chip').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#env-modes .chip').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-    applyEnvironment(btn.dataset.env);
-  });
+  btn.addEventListener('click', () => applyEnvironment(btn.dataset.env));
 });
 
-// Cushion & Eye-tracking toggles
-document.getElementById('chk-cushion').addEventListener('change', (e) => {
+chkCushion.addEventListener('change', (e) => {
   const showCushion = e.target.checked;
   if (cushionRoot) cushionRoot.visible = showCushion;
   contactShadow.visible = !showCushion;
@@ -753,7 +1006,6 @@ document.getElementById('chk-eyetrack').addEventListener('change', (e) => {
   if (jellyEngine) jellyEngine.eyeTrackEnabled = e.target.checked;
 });
 
-// Smooth camera view presets
 function flyCameraTo(viewKey) {
   const preset = CAMERA_VIEWS[viewKey];
   if (!preset) return;
@@ -770,19 +1022,23 @@ document.querySelectorAll('#camera-views .chip').forEach((btn) => {
   btn.addEventListener('click', () => flyCameraTo(btn.dataset.view));
 });
 
-// Snapshot PNG capture
 document.getElementById('btn-snapshot').addEventListener('click', () => {
   renderer.render(scene, camera);
   const link = document.createElement('a');
-  link.download = `squishy-cat-${Date.now()}.png`;
+  link.download = `squishhy-cats-${activeCatId}-${Date.now()}.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
-  spawnPopText(window.innerWidth * 0.5, 92, '📸 Фото сохранено!');
+  spawnPopText(window.innerWidth * 0.5, 92, getDict(currentLang).snapshotSaved);
 });
 
-// Keyboard shortcuts (1-4 modes, Space slam, R reset)
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'Escape' && !selectorOverlay.classList.contains('hidden')) {
+    enterPlaygroundWithCat(activeCatId);
+    return;
+  }
+  if (!selectorOverlay.classList.contains('hidden')) return;
+
   if (e.key === '1') setMode('knead');
   else if (e.key === '2') setMode('poke');
   else if (e.key === '3') setMode('stretch');
@@ -799,7 +1055,6 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// Responsive resize (including container ResizeObserver for embedded webviews)
 function handleResize() {
   const w = Math.max(1, window.innerWidth);
   const h = Math.max(1, window.innerHeight);
@@ -813,15 +1068,17 @@ if (typeof ResizeObserver !== 'undefined') {
 }
 
 // =========================================================================
-// Main 60fps Render & Physics Loop
+// Boot i18n, Start Preloading GLB, and Start 60fps Render Loop
 // =========================================================================
+setLanguage(currentLang, false);
+loadModels();
+
 const clock = new THREE.Clock();
 
 function animate() {
   requestAnimationFrame(animate);
   const dt = clock.getDelta();
 
-  // Smooth camera view transition
   if (camLerp) {
     camLerp.t = Math.min(1, camLerp.t + dt * 2.6);
     const ease = 1 - Math.pow(1 - camLerp.t, 3);
@@ -838,7 +1095,6 @@ function animate() {
       spawnParticles(window.innerWidth * 0.5, window.innerHeight * 0.54, ['🍮', '✨', '💫', '🐾'], 8);
     });
 
-    // Dynamic contact shadow squashes & fades smoothly with cat height & jelly squash!
     const dropH = jellyEngine.global.dropY;
     const sq = jellyEngine.global.squash;
     const shScale = (1.0 - sq * 0.45) * (1.0 + dropH * 0.85);
