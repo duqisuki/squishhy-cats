@@ -257,7 +257,7 @@ export class SquishyJellyEngine {
     };
     const shared = this.sharedUniforms;
 
-    mat.customProgramCacheKey = () => `squishy-jelly-gpu-v2-${this.catId}-${meshObj.id}`;
+    mat.customProgramCacheKey = () => `squishy-jelly-gpu-v3-${this.catId}-${meshObj.id}-${mat.id}`;
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, shared);
       shader.uniforms.uMeshToRoot = { value: mats.m2r };

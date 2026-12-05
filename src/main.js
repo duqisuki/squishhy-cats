@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { StudioLightingController, LIGHTING_PRESETS, LIGHTING_ORDER } from './studioLighting.js';
 import { SquishyJellyEngine } from './jellyEngine.js';
 import { CatAudioEngine } from './catAudio.js';
 import {
@@ -23,11 +23,13 @@ const CAT_ROSTER = [
     modelUrl: './models/cat_squishy.glb',
     thumbPhoto: './refs/cat_front.jpg',
     photos: ['./refs/cat_front.jpg', './refs/cat_three_quarter.jpg', './refs/cat_top.jpg'],
-    env: 'cozy',
     cushion: true,
     pitch: 1.0,
-    roughness: 0.84,
-    envIntensity: 0.28,
+    roughness: 0.78,
+    specularIntensity: 0.28,
+    envIntensity: 0.40,
+    normalStrength: 0.78,
+    lightTuning: { exposureMult: 1.02, keyMult: 1.04, fillMult: 0.96, rimMult: 1.42, envMult: 0.90 },
     views: {
       hero:  { pos: [0.44, 0.44, 0.94], target: [-0.01, 0.11, 0.06] },
       face:  { pos: [0.22, 0.27, 0.56], target: [0.01, 0.22, 0.15] },
@@ -43,11 +45,13 @@ const CAT_ROSTER = [
     modelUrl: './models/tigra_squishy.glb',
     thumbPhoto: './refs/tigra_front.jpg',
     photos: ['./refs/tigra_front.jpg', './refs/tigra_three_quarter.jpg', './refs/tigra_top.jpg'],
-    env: 'cozy',
     cushion: false,
     pitch: 1.12,
-    roughness: 0.88,
-    envIntensity: 0.24,
+    roughness: 0.86,
+    specularIntensity: 0.22,
+    envIntensity: 0.34,
+    normalStrength: 0.74,
+    lightTuning: { exposureMult: 0.92, keyMult: 0.94, fillMult: 0.92, rimMult: 0.95, envMult: 0.84 },
     views: {
       hero:  { pos: [0.36, 0.58, 0.98], target: [-0.02, 0.18, 0.02] },
       face:  { pos: [-0.14, 0.38, 0.48], target: [-0.07, 0.33, -0.06] },
@@ -63,11 +67,13 @@ const CAT_ROSTER = [
     modelUrl: './models/pinky_squishy.glb',
     thumbPhoto: './refs/pinky_front.jpg',
     photos: ['./refs/pinky_front.jpg', './refs/pinky_three_quarter.jpg', './refs/pinky_top.jpg'],
-    env: 'cozy',
     cushion: true,
     pitch: 1.18,
-    roughness: 0.86,
-    envIntensity: 0.26,
+    roughness: 0.84,
+    specularIntensity: 0.22,
+    envIntensity: 0.35,
+    normalStrength: 0.78,
+    lightTuning: { exposureMult: 1.0, keyMult: 1.02, fillMult: 0.98, rimMult: 1.12, envMult: 0.88 },
     views: {
       hero:  { pos: [0.34, 0.44, 0.96], target: [0.02, 0.14, 0.02] },
       face:  { pos: [0.22, 0.28, 0.54], target: [0.11, 0.23, 0.08] },
@@ -83,11 +89,13 @@ const CAT_ROSTER = [
     modelUrl: './models/yenyen_squishy.glb',
     thumbPhoto: './refs/yenyen_front.jpg',
     photos: ['./refs/yenyen_front.jpg', './refs/yenyen_three_quarter.jpg', './refs/yenyen_top.jpg'],
-    env: 'cozy',
     cushion: true,
     pitch: 1.05,
-    roughness: 0.88,
-    envIntensity: 0.24,
+    roughness: 0.86,
+    specularIntensity: 0.22,
+    envIntensity: 0.34,
+    normalStrength: 0.74,
+    lightTuning: { exposureMult: 0.92, keyMult: 0.95, fillMult: 0.92, rimMult: 0.95, envMult: 0.84 },
     views: {
       hero:  { pos: [0.42, 0.44, 0.86], target: [0.0, 0.15, 0.03] },
       face:  { pos: [0.08, 0.25, 0.64], target: [0.02, 0.21, 0.24] },
@@ -99,54 +107,13 @@ const CAT_ROSTER = [
   },
 ];
 
-const ENVIRONMENTS = {
-  cozy: {
-    bgTop: '#241e1d',
-    bgBot: '#0f0d11',
-    keyColor: 0xfff3e4,
-    keyInt: 2.35,
-    fillColor: 0xb7d4ff,
-    fillInt: 0.72,
-    rimColor: 0xffd7b5,
-    rimInt: 2.25,
-    hemiSky: 0xffe9d4,
-    hemiGround: 0x1d1920,
-    hemiInt: 0.42,
-  },
-  neon: {
-    bgTop: '#191430',
-    bgBot: '#090912',
-    keyColor: 0xeae4ff,
-    keyInt: 2.1,
-    fillColor: 0x56d8ff,
-    fillInt: 1.25,
-    rimColor: 0xff6bd6,
-    rimInt: 2.8,
-    hemiSky: 0xb19cff,
-    hemiGround: 0x161224,
-    hemiInt: 0.50,
-  },
-  daylight: {
-    bgTop: '#cfd8e4',
-    bgBot: '#94a0b2',
-    keyColor: 0xffffff,
-    keyInt: 2.35,
-    fillColor: 0xdceaff,
-    fillInt: 0.92,
-    rimColor: 0xffffff,
-    rimInt: 1.85,
-    hemiSky: 0xffffff,
-    hemiGround: 0x5c6473,
-    hemiInt: 0.65,
-  },
-};
-
 // =========================================================================
 // State & DOM Refs
 // =========================================================================
 let currentLang = detectBrowserLanguage();
 let activeCatId = 'toaster';
 let activeCatCfg = CAT_ROSTER[0];
+let activeEnvKey = 'portrait';
 let activeMaterialMode = 'realistic';
 let activePhysicsPreset = 'jelly';
 let interactionMode = 'knead';
@@ -170,6 +137,14 @@ const hudLangBtn = document.getElementById('btn-hud-lang');
 const hudLangFlag = document.getElementById('hud-lang-flag');
 const hudLangCode = document.getElementById('hud-lang-code');
 const hudLangMenu = document.getElementById('hud-lang-menu');
+const hudLightBtn = document.getElementById('btn-hud-light');
+const hudLightIcon = document.getElementById('hud-light-icon');
+const hudLightMenu = document.getElementById('hud-light-menu');
+const hudLightItems = document.getElementById('hud-light-items');
+const slHudLightAngle = document.getElementById('sl-hud-light-angle');
+const valHudLightAngle = document.getElementById('val-hud-light-angle');
+const slLightAngle = document.getElementById('sl-light-angle');
+const valLightAngle = document.getElementById('val-light-angle');
 const activeCatSubEl = document.getElementById('active-cat-sub');
 
 const loaderEl = document.getElementById('loader');
@@ -216,27 +191,6 @@ const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
 const scene = new THREE.Scene();
 
-const pmrem = new THREE.PMREMGenerator(renderer);
-const roomEnv = new RoomEnvironment();
-scene.environment = pmrem.fromScene(roomEnv, 0.04).texture;
-scene.environmentIntensity = 0.48;
-roomEnv.dispose();
-
-function makeBackdropTexture(topHex, botHex) {
-  const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 512;
-  const ctx = c.getContext('2d');
-  const grad = ctx.createRadialGradient(256, 200, 30, 256, 256, 360);
-  grad.addColorStop(0, topHex);
-  grad.addColorStop(1, botHex);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 512, 512);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.04, 25);
 camera.position.set(...CAT_ROSTER[0].views.hero.pos);
 
@@ -249,56 +203,7 @@ controls.maxPolarAngle = Math.PI * 0.88;
 controls.target.set(...CAT_ROSTER[0].views.hero.target);
 controls.update();
 
-const hemiLight = new THREE.HemisphereLight(0xffe6cc, 0x221d24, 0.56);
-scene.add(hemiLight);
-
-const keyLight = new THREE.DirectionalLight(0xfff1e0, 2.05);
-keyLight.position.set(1.4, 2.1, 1.5);
-keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(2048, 2048);
-keyLight.shadow.camera.near = 0.3;
-keyLight.shadow.camera.far = 6.0;
-keyLight.shadow.camera.left = -0.8;
-keyLight.shadow.camera.right = 0.8;
-keyLight.shadow.camera.top = 0.8;
-keyLight.shadow.camera.bottom = -0.8;
-keyLight.shadow.bias = -0.00035;
-keyLight.shadow.normalBias = 0.014;
-keyLight.shadow.radius = 4;
-scene.add(keyLight);
-
-const fillLight = new THREE.DirectionalLight(0xb7d2ff, 0.92);
-fillLight.position.set(-1.7, 1.1, 1.0);
-scene.add(fillLight);
-
-const rimLight = new THREE.DirectionalLight(0xffcfa6, 2.15);
-rimLight.position.set(-0.3, 1.6, -2.1);
-scene.add(rimLight);
-
-const eyeGlintLight = new THREE.PointLight(0xffffff, 0.45, 2.8);
-eyeGlintLight.position.set(-0.22, 0.42, 0.92);
-scene.add(eyeGlintLight);
-
-const shadowCanvas = document.createElement('canvas');
-shadowCanvas.width = 256;
-shadowCanvas.height = 256;
-const sctx = shadowCanvas.getContext('2d');
-const sgrad = sctx.createRadialGradient(128, 128, 18, 128, 128, 124);
-sgrad.addColorStop(0, 'rgba(0,0,0,0.52)');
-sgrad.addColorStop(0.55, 'rgba(0,0,0,0.22)');
-sgrad.addColorStop(1, 'rgba(0,0,0,0)');
-sctx.fillStyle = sgrad;
-sctx.fillRect(0, 0, 256, 256);
-const shadowTex = new THREE.CanvasTexture(shadowCanvas);
-
-const contactShadow = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.92, 1.08),
-  new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.72 })
-);
-contactShadow.rotation.x = -Math.PI / 2;
-contactShadow.position.set(0, -0.004, 0.02);
-contactShadow.visible = false;
-scene.add(contactShadow);
+const studioLighting = new StudioLightingController(renderer, scene);
 
 const hoverRing = new THREE.Mesh(
   new THREE.RingGeometry(0.022, 0.029, 32),
@@ -313,26 +218,50 @@ const hoverRing = new THREE.Mesh(
 hoverRing.renderOrder = 10;
 scene.add(hoverRing);
 
+function renderLightMenu() {
+  if (!hudLightItems) return;
+  const dict = getDict(currentLang);
+  hudLightItems.innerHTML = '';
+  for (const envKey of LIGHTING_ORDER) {
+    const preset = LIGHTING_PRESETS[envKey];
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = `lang-menu-item${envKey === activeEnvKey ? ' active' : ''}`;
+    item.dataset.env = envKey;
+    item.textContent = dict[preset.i18nKey] || `${preset.icon} ${envKey}`;
+    item.addEventListener('click', () => {
+      applyEnvironment(envKey);
+      hudLightMenu.classList.add('hidden');
+      hudLightBtn.classList.remove('active');
+    });
+    hudLightItems.appendChild(item);
+  }
+  const activePreset = LIGHTING_PRESETS[activeEnvKey] || LIGHTING_PRESETS.portrait;
+  if (hudLightIcon) hudLightIcon.textContent = activePreset.icon;
+}
+
+function applyLightAngle(deg) {
+  const clean = Math.round(((Number(deg) % 360) + 360) % 360);
+  studioLighting.setLightAngle(clean);
+  if (slLightAngle) slLightAngle.value = String(clean);
+  if (valLightAngle) valLightAngle.textContent = `${clean}°`;
+  if (slHudLightAngle) slHudLightAngle.value = String(clean);
+  if (valHudLightAngle) valHudLightAngle.textContent = `${clean}°`;
+}
+
 function applyEnvironment(envKey) {
-  const env = ENVIRONMENTS[envKey];
-  if (!env) return;
-  if (scene.background && scene.background.isTexture) scene.background.dispose();
-  scene.background = makeBackdropTexture(env.bgTop, env.bgBot);
-  keyLight.color.setHex(env.keyColor);
-  keyLight.intensity = env.keyInt;
-  fillLight.color.setHex(env.fillColor);
-  fillLight.intensity = env.fillInt;
-  rimLight.color.setHex(env.rimColor);
-  rimLight.intensity = env.rimInt;
-  hemiLight.color.setHex(env.hemiSky);
-  hemiLight.groundColor.setHex(env.hemiGround);
-  hemiLight.intensity = env.hemiInt;
+  const resolved = LIGHTING_PRESETS[envKey] ? envKey : 'portrait';
+  activeEnvKey = resolved;
+  const preset = studioLighting.applyPreset(resolved);
+  if (hudLightIcon) hudLightIcon.textContent = preset.icon;
 
   document.querySelectorAll('#env-modes .chip').forEach((b) => {
-    b.classList.toggle('active', b.dataset.env === envKey);
+    b.classList.toggle('active', b.dataset.env === resolved);
   });
+  renderLightMenu();
 }
-applyEnvironment('cozy');
+studioLighting.setCatCalibration(CAT_ROSTER[0].lightTuning);
+applyEnvironment('portrait');
 
 // =========================================================================
 // Multi-Cat Ultra-HD Draco GLB Loader & Cache (Toaster, Tigra, Pinky, Yen-Yen!)
@@ -375,10 +304,20 @@ async function ensureCushionLoaded() {
       o.castShadow = true;
       if (o.material && o.material.isMeshStandardMaterial) {
         enhanceTextureAnisotropy(o.material);
-        o.material.color.setHex(0xb8a89c);
-        o.material.roughness = 0.94;
-        o.material.envMapIntensity = 0.30;
-        o.material.needsUpdate = true;
+        const oldMat = o.material;
+        const cushMat = new THREE.MeshPhysicalMaterial({
+          map: oldMat.map,
+          normalMap: oldMat.normalMap,
+          color: new THREE.Color(0x9c8c80),
+          roughness: 0.96,
+          metalness: 0.0,
+          specularIntensity: 0.14,
+          sheen: 0.0,
+          envMapIntensity: 0.24,
+        });
+        o.material = cushMat;
+        oldMat.dispose();
+        studioLighting.setCushionMaterial(cushMat);
       }
     }
   });
@@ -431,13 +370,27 @@ async function loadCatRig(cfg, showProgress = false) {
 
       if (n.includes('body') || n.includes('torso') || n.includes('hunyuan') || n.includes('material') || obj.geometry.attributes.position.count > 5000) {
         bodyMesh = obj;
-        mat.envMapIntensity = cfg.envIntensity + 0.10;
-        mat.roughness = Math.max(0.68, cfg.roughness - 0.08);
-        if (mat.normalMap) {
-          mat.normalScale = new THREE.Vector2(0.55, 0.55);
-        }
-        engine.patchMaterial(mat, obj);
-        realisticMat = mat;
+        const nStr = cfg.normalStrength || 0.72;
+        realisticMat = new THREE.MeshPhysicalMaterial({
+          map: mat.map,
+          normalMap: mat.normalMap,
+          normalScale: new THREE.Vector2(nStr, nStr),
+          roughnessMap: mat.roughnessMap,
+          metalnessMap: mat.metalnessMap,
+          aoMap: mat.aoMap,
+          aoMapIntensity: 0.85,
+          color: mat.color ? mat.color.clone() : new THREE.Color(0xffffff),
+          roughness: cfg.roughness ?? 0.85,
+          metalness: 0.0,
+          ior: 1.36,
+          specularIntensity: cfg.specularIntensity ?? 0.22,
+          sheen: 0.0,
+          envMapIntensity: cfg.envIntensity ?? 0.34,
+          side: mat.side,
+        });
+        obj.material = realisticMat;
+        mat.dispose();
+        engine.patchMaterial(realisticMat, obj);
 
         gummyMat = new THREE.MeshPhysicalMaterial({
           map: mat.map,
@@ -548,10 +501,11 @@ async function activateCat(catId, hideSelector = false) {
     activeRig.engine.resetDeformation();
     syncSlidersFromParams();
 
-    // Cushion & environment setup per cat
-    applyEnvironment(cfg.env);
+    // Cushion & calibrated studio lighting setup per cat (preserves chosen lighting mood!)
+    studioLighting.setCatCalibration(cfg.lightTuning);
+    applyEnvironment(activeEnvKey);
     if (cushionRoot) cushionRoot.visible = cfg.cushion;
-    contactShadow.visible = !cfg.cushion;
+    studioLighting.setFloorVisible(!cfg.cushion);
     chkCushion.checked = cfg.cushion;
 
     // Smoothly frame this cat's tailored hero camera
@@ -690,6 +644,7 @@ function setLanguage(langCode, persist = false) {
   updateActiveCatHeader();
   syncCompareWidgetForActiveCat();
   renderLanguageControls();
+  renderLightMenu();
   renderCatGrid();
 }
 
@@ -929,11 +884,23 @@ document.getElementById('btn-switch-cat').addEventListener('click', () => {
 
 hudLangBtn.addEventListener('click', (e) => {
   e.stopPropagation();
+  hudLightMenu.classList.add('hidden');
+  hudLightBtn.classList.remove('active');
   hudLangMenu.classList.toggle('hidden');
+});
+hudLightBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  hudLangMenu.classList.add('hidden');
+  const closed = hudLightMenu.classList.toggle('hidden');
+  hudLightBtn.classList.toggle('active', !closed);
 });
 window.addEventListener('click', (e) => {
   if (!hudLangMenu.classList.contains('hidden') && !e.target.closest('.lang-dropdown-wrap')) {
     hudLangMenu.classList.add('hidden');
+  }
+  if (!hudLightMenu.classList.contains('hidden') && !e.target.closest('.light-dropdown-wrap')) {
+    hudLightMenu.classList.add('hidden');
+    hudLightBtn.classList.remove('active');
   }
 });
 
@@ -1059,11 +1026,17 @@ document.querySelectorAll('#material-modes .chip').forEach((btn) => {
 document.querySelectorAll('#env-modes .chip').forEach((btn) => {
   btn.addEventListener('click', () => applyEnvironment(btn.dataset.env));
 });
+if (slLightAngle) {
+  slLightAngle.addEventListener('input', () => applyLightAngle(slLightAngle.value));
+}
+if (slHudLightAngle) {
+  slHudLightAngle.addEventListener('input', () => applyLightAngle(slHudLightAngle.value));
+}
 
 chkCushion.addEventListener('change', (e) => {
   const showCushion = e.target.checked;
   if (cushionRoot) cushionRoot.visible = showCushion;
-  contactShadow.visible = !showCushion;
+  studioLighting.setFloorVisible(!showCushion);
 });
 chkEyetrack.addEventListener('change', (e) => {
   if (activeRig) activeRig.engine.eyeTrackEnabled = e.target.checked;
@@ -1168,9 +1141,7 @@ function animate() {
 
     const dropH = activeRig.engine.global.dropY;
     const sq = activeRig.engine.global.squash;
-    const shScale = (1.0 - sq * 0.45) * (1.0 + dropH * 0.85);
-    contactShadow.scale.set(shScale, shScale, 1);
-    contactShadow.material.opacity = Math.max(0.18, 0.72 - dropH * 1.6);
+    studioLighting.updateContactShadow(dropH, sq);
 
     updateMoodDisplay(energy);
   }

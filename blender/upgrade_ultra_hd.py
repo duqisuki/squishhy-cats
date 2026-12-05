@@ -122,10 +122,9 @@ def attach_fur_normal_to_material(obj, tag, roughness=0.76, normal_strength=0.45
 
         bsdf.inputs['Roughness'].default_value = roughness
         if 'Specular IOR Level' in bsdf.inputs:
-            bsdf.inputs['Specular IOR Level'].default_value = 0.24
+            bsdf.inputs['Specular IOR Level'].default_value = 0.20
         if 'Sheen Weight' in bsdf.inputs:
-            bsdf.inputs['Sheen Weight'].default_value = 0.14
-            bsdf.inputs['Sheen Roughness'].default_value = 0.45
+            bsdf.inputs['Sheen Weight'].default_value = 0.0
 
 
 def export_ultra_hd_glb(root, mesh_objs, out_name):

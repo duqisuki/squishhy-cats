@@ -567,12 +567,14 @@ body {
   background: rgba(213, 220, 118, 0.15);
 }
 
-/* HUD Language Dropdown */
-.lang-dropdown-wrap {
+/* HUD Language & Lighting Dropdowns */
+.lang-dropdown-wrap,
+.light-dropdown-wrap {
   position: relative;
 }
 
-.lang-menu {
+.lang-menu,
+.light-menu {
   position: absolute;
   top: 48px;
   right: 0;
@@ -586,7 +588,43 @@ body {
   transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
-.lang-menu.hidden {
+.light-menu {
+  min-width: 214px;
+  padding: 8px;
+  gap: 6px;
+}
+
+.light-menu-items {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.light-menu-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 2px 2px;
+}
+
+.light-angle-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 2px 4px 2px;
+}
+
+.light-angle-inline input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent-gold);
+  cursor: pointer;
+}
+
+.light-angle-block {
+  margin-top: 9px;
+}
+
+.lang-menu.hidden,
+.light-menu.hidden {
   opacity: 0;
   pointer-events: none;
   transform: translateY(-6px) scale(0.96);

@@ -85,6 +85,24 @@
           <span class="btn-label" data-i18n="btnCompare">Фото 1-в-1</span>
         </button>
 
+        <div class="light-dropdown-wrap">
+          <button id="btn-hud-light" class="icon-btn glass" data-i18n-title="btnLightTitle" title="Выбрать студийное освещение">
+            <span id="hud-light-icon">✨</span>
+            <span id="hud-light-label" class="btn-label" data-i18n="btnLight">Свет</span>
+          </button>
+          <div id="hud-light-menu" class="light-menu glass hidden">
+            <div id="hud-light-items" class="light-menu-items"></div>
+            <div class="light-menu-divider"></div>
+            <label class="light-angle-inline">
+              <div class="slider-head">
+                <span data-i18n="slLightAngle">Угол света</span>
+                <strong id="val-hud-light-angle">0°</strong>
+              </div>
+              <input id="sl-hud-light-angle" type="range" min="0" max="360" step="1" value="0" />
+            </label>
+          </div>
+        </div>
+
         <div class="lang-dropdown-wrap">
           <button id="btn-hud-lang" class="icon-btn glass" title="Language">
             <span id="hud-lang-flag">🌐</span>
@@ -152,10 +170,18 @@
       </div>
 
       <div class="section-label" data-i18n="secEnv">Освещение и сцена</div>
-      <div class="chip-grid three" id="env-modes">
-        <button class="chip active" data-env="cozy" data-i18n="envCozy">🛋️ Диван</button>
+      <div class="chip-grid" id="env-modes">
+        <button class="chip active" data-env="portrait" data-i18n="envPortrait">✨ Портрет</button>
+        <button class="chip" data-env="sunset" data-i18n="envSunset">🌅 Закат</button>
+        <button class="chip" data-env="window" data-i18n="envWindow">☀️ Утро</button>
         <button class="chip" data-env="neon" data-i18n="envNeon">🌌 Неон</button>
-        <button class="chip" data-env="daylight" data-i18n="envDaylight">☀️ Студия</button>
+      </div>
+
+      <div class="sliders-block light-angle-block">
+        <label class="slider-row">
+          <div class="slider-head"><span data-i18n="slLightAngle">Угол света</span><strong id="val-light-angle">0°</strong></div>
+          <input id="sl-light-angle" type="range" min="0" max="360" step="1" value="0" />
+        </label>
       </div>
 
       <div class="sliders-block">
