@@ -6,6 +6,7 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { StudioLightingController, LIGHTING_PRESETS, LIGHTING_ORDER } from './studioLighting.js';
 import { SquishyJellyEngine } from './jellyEngine.js';
 import { CatAudioEngine } from './catAudio.js';
+import { iconHtml } from './icons.js';
 import {
   SUPPORTED_LANGS,
   detectBrowserLanguage,
@@ -22,6 +23,7 @@ const CAT_ROSTER = [
     featured: true,
     modelUrl: './models/cat_squishy.glb',
     thumbPhoto: './refs/cat_front.jpg',
+    thumbPos: 'center 24%',
     photos: ['./refs/cat_front.jpg', './refs/cat_three_quarter.jpg', './refs/cat_top.jpg'],
     cushion: true,
     pitch: 1.0,
@@ -44,6 +46,7 @@ const CAT_ROSTER = [
     featured: false,
     modelUrl: './models/tigra_squishy.glb',
     thumbPhoto: './refs/tigra_front.jpg',
+    thumbPos: 'center 20%',
     photos: ['./refs/tigra_front.jpg', './refs/tigra_three_quarter.jpg', './refs/tigra_top.jpg'],
     cushion: false,
     pitch: 1.12,
@@ -66,6 +69,7 @@ const CAT_ROSTER = [
     featured: false,
     modelUrl: './models/pinky_squishy.glb',
     thumbPhoto: './refs/pinky_front.jpg',
+    thumbPos: '68% 34%',
     photos: ['./refs/pinky_front.jpg', './refs/pinky_three_quarter.jpg', './refs/pinky_top.jpg'],
     cushion: true,
     pitch: 1.18,
@@ -88,6 +92,7 @@ const CAT_ROSTER = [
     featured: false,
     modelUrl: './models/yenyen_squishy.glb',
     thumbPhoto: './refs/yenyen_front.jpg',
+    thumbPos: 'center 46%',
     photos: ['./refs/yenyen_front.jpg', './refs/yenyen_three_quarter.jpg', './refs/yenyen_top.jpg'],
     cushion: true,
     pitch: 1.05,
@@ -134,7 +139,6 @@ const selectorOverlay = document.getElementById('cat-selector');
 const catGridEl = document.getElementById('cat-grid');
 const selectorLangPills = document.getElementById('selector-lang-pills');
 const hudLangBtn = document.getElementById('btn-hud-lang');
-const hudLangFlag = document.getElementById('hud-lang-flag');
 const hudLangCode = document.getElementById('hud-lang-code');
 const hudLangMenu = document.getElementById('hud-lang-menu');
 const hudLightBtn = document.getElementById('btn-hud-light');
@@ -145,14 +149,21 @@ const slHudLightAngle = document.getElementById('sl-hud-light-angle');
 const valHudLightAngle = document.getElementById('val-hud-light-angle');
 const slLightAngle = document.getElementById('sl-light-angle');
 const valLightAngle = document.getElementById('val-light-angle');
+const activeCatIndexEl = document.getElementById('active-cat-index');
 const activeCatSubEl = document.getElementById('active-cat-sub');
 
 const loaderEl = document.getElementById('loader');
 const progressFill = document.getElementById('progress-fill');
 const progressLabel = document.getElementById('progress-label');
 const squishCounterEl = document.getElementById('squish-counter');
-const moodEmojiEl = document.getElementById('mood-emoji');
+const moodDotEl = document.getElementById('mood-dot');
 const moodTextEl = document.getElementById('mood-text');
+
+// Hydrate all static Lucide icons from src/icons.js
+document.querySelectorAll('[data-icon]').forEach((el) => {
+  const name = el.dataset.icon;
+  if (name) el.innerHTML = iconHtml(name);
+});
 
 const compareCard = document.getElementById('compare-card');
 const btnCompare = document.getElementById('btn-compare');
@@ -206,9 +217,9 @@ controls.update();
 const studioLighting = new StudioLightingController(renderer, scene);
 
 const hoverRing = new THREE.Mesh(
-  new THREE.RingGeometry(0.022, 0.029, 32),
+  new THREE.RingGeometry(0.020, 0.025, 32),
   new THREE.MeshBasicMaterial({
-    color: 0xd5dc76,
+    color: 0xefe9de,
     transparent: true,
     opacity: 0.0,
     side: THREE.DoubleSide,
@@ -224,11 +235,16 @@ function renderLightMenu() {
   hudLightItems.innerHTML = '';
   for (const envKey of LIGHTING_ORDER) {
     const preset = LIGHTING_PRESETS[envKey];
+    const isActive = envKey === activeEnvKey;
     const item = document.createElement('button');
     item.type = 'button';
-    item.className = `lang-menu-item${envKey === activeEnvKey ? ' active' : ''}`;
+    item.className = `menu-item${isActive ? ' active' : ''}`;
     item.dataset.env = envKey;
-    item.textContent = dict[preset.i18nKey] || `${preset.icon} ${envKey}`;
+    item.innerHTML = `
+      <span class="ico">${iconHtml(preset.iconName)}</span>
+      <span>${dict[preset.i18nKey] || envKey}</span>
+      ${isActive ? `<span class="menu-item-check">${iconHtml('check')}</span>` : ''}
+    `;
     item.addEventListener('click', () => {
       applyEnvironment(envKey);
       hudLightMenu.classList.add('hidden');
@@ -237,7 +253,7 @@ function renderLightMenu() {
     hudLightItems.appendChild(item);
   }
   const activePreset = LIGHTING_PRESETS[activeEnvKey] || LIGHTING_PRESETS.portrait;
-  if (hudLightIcon) hudLightIcon.textContent = activePreset.icon;
+  if (hudLightIcon) hudLightIcon.innerHTML = iconHtml(activePreset.iconName);
 }
 
 function applyLightAngle(deg) {
@@ -253,7 +269,7 @@ function applyEnvironment(envKey) {
   const resolved = LIGHTING_PRESETS[envKey] ? envKey : 'portrait';
   activeEnvKey = resolved;
   const preset = studioLighting.applyPreset(resolved);
-  if (hudLightIcon) hudLightIcon.textContent = preset.icon;
+  if (hudLightIcon) hudLightIcon.innerHTML = iconHtml(preset.iconName);
 
   document.querySelectorAll('#env-modes .chip').forEach((b) => {
     b.classList.toggle('active', b.dataset.env === resolved);
@@ -288,7 +304,8 @@ function enhanceTextureAnisotropy(mat) {
 }
 
 function setProgress(pct, text) {
-  progressFill.style.width = `${pct}%`;
+  const ratio = Math.max(0.04, Math.min(1, pct / 100));
+  progressFill.style.transform = `scaleX(${ratio})`;
   progressLabel.textContent = text || `${Math.round(pct)}%`;
 }
 
@@ -466,7 +483,9 @@ function syncCompareWidgetForActiveCat() {
   if (photos[0]) compareImg.src = photos[0];
 
   if (compareNotesEl && info.compareNotes) {
-    compareNotesEl.innerHTML = info.compareNotes.map((line) => `<span>${line}</span>`).join('');
+    compareNotesEl.innerHTML = info.compareNotes
+      .map((line) => `<li><span class="note-dot" aria-hidden="true"></span><span>${line}</span></li>`)
+      .join('');
   }
 }
 
@@ -534,7 +553,8 @@ async function activateCat(catId, hideSelector = false) {
 function updateActiveCatHeader() {
   const dict = getDict(currentLang);
   const catInfo = dict.cats[activeCatId] || dict.cats.toaster;
-  activeCatSubEl.textContent = `${catInfo.name} • ${catInfo.subtitle}`;
+  if (activeCatIndexEl) activeCatIndexEl.textContent = catInfo.index || '01';
+  activeCatSubEl.textContent = catInfo.name;
   document.title = `${dict.siteTitle} — ${catInfo.name}`;
 }
 
@@ -552,16 +572,20 @@ function renderLanguageControls() {
   }
 
   const curMeta = SUPPORTED_LANGS.find((l) => l.code === currentLang) || SUPPORTED_LANGS[0];
-  hudLangFlag.textContent = '🌐';
   hudLangCode.textContent = curMeta.label;
 
   hudLangMenu.innerHTML = '';
   for (const l of SUPPORTED_LANGS) {
+    const isActive = l.code === currentLang;
     const item = document.createElement('button');
     item.type = 'button';
-    item.className = `lang-menu-item${l.code === currentLang ? ' active' : ''}`;
+    item.className = `menu-item${isActive ? ' active' : ''}`;
     item.dataset.lang = l.code;
-    item.innerHTML = `<span style="opacity:0.65;min-width:22px;font-size:11px">${l.label}</span><span>${l.native}</span>`;
+    item.innerHTML = `
+      <span class="menu-item-code">${l.label}</span>
+      <span>${l.native}</span>
+      ${isActive ? `<span class="menu-item-check">${iconHtml('check')}</span>` : ''}
+    `;
     item.addEventListener('click', () => {
       setLanguage(l.code, true);
       hudLangMenu.classList.add('hidden');
@@ -582,23 +606,23 @@ function renderCatGrid() {
     card.type = 'button';
     card.className = 'cat-card';
     card.dataset.catId = cat.id;
-    if (cat.featured) card.classList.add('featured');
     if (cat.id === activeCatId) card.classList.add('selected');
 
-    const tagsHtml = (info.tags || [])
-      .map((t) => `<span class="cat-tag">${t}</span>`)
-      .join('');
-
     card.innerHTML = `
-      <span class="cat-card-badge">${info.badge}</span>
-      <div class="cat-thumb"><img src="${cat.thumbPhoto}" alt="${info.name}" /></div>
-      <div class="cat-card-title-row">
-        <span class="cat-card-name">${info.name}</span>
+      <div class="cat-thumb">
+        <img src="${cat.thumbPhoto}" alt="${info.name}" style="object-position: ${cat.thumbPos || 'center 25%'}" />
       </div>
-      <div class="cat-card-subtitle">${info.subtitle}</div>
-      <p class="cat-card-desc">${info.desc}</p>
-      <div class="cat-tags">${tagsHtml}</div>
-      <div class="cat-play-cta">${dict.selectPlayBtn} →</div>
+      <div class="cat-card-body">
+        <div class="cat-card-meta">
+          <span class="cat-index">${info.index || '01'}</span>
+          <span class="cat-card-subtitle">${info.subtitle}</span>
+        </div>
+        <div class="cat-card-title-row">
+          <span class="cat-card-name">${info.name}</span>
+          <span class="cat-card-arrow">${iconHtml('arrowUpRight')}</span>
+        </div>
+        <p class="cat-card-desc">${info.desc}</p>
+      </div>
     `;
 
     card.addEventListener('click', () => {
@@ -616,7 +640,7 @@ function setLanguage(langCode, persist = false) {
   currentLang = langCode;
   if (persist) saveLanguagePreference(langCode);
 
-  document.documentElement.lang = langCode;
+  document.documentElement.lang = langCode === 'zh' ? 'zh-Hans' : langCode;
 
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.dataset.i18n;
@@ -637,9 +661,8 @@ function setLanguage(langCode, persist = false) {
     valRadius.textContent = `0.12${dict.unitMeter}`;
   }
 
-  const moodPair = dict.moods[currentMood] || dict.moods.calm;
-  moodEmojiEl.textContent = moodPair[0];
-  moodTextEl.textContent = moodPair[1];
+  moodTextEl.textContent = dict.moods[currentMood] || dict.moods.calm;
+  if (moodDotEl) moodDotEl.classList.toggle('active', currentMood !== 'calm');
 
   updateActiveCatHeader();
   syncCompareWidgetForActiveCat();
@@ -649,7 +672,7 @@ function setLanguage(langCode, persist = false) {
 }
 
 // =========================================================================
-// Visual Comic Popups & Cute Particles
+// Quiet Tactile Feedback (clean label + subtle ripple ring, zero emojis)
 // =========================================================================
 function spawnPopText(clientX, clientY, text) {
   const el = document.createElement('div');
@@ -658,23 +681,16 @@ function spawnPopText(clientX, clientY, text) {
   el.style.left = `${clientX}px`;
   el.style.top = `${clientY - 12}px`;
   fxLayer.appendChild(el);
-  setTimeout(() => el.remove(), 980);
+  setTimeout(() => el.remove(), 780);
 }
 
-function spawnParticles(clientX, clientY, icons = ['✨', '💛'], count = 4) {
-  for (let i = 0; i < count; i++) {
-    const p = document.createElement('div');
-    p.className = 'fx-particle';
-    p.textContent = icons[i % icons.length];
-    p.style.left = `${clientX}px`;
-    p.style.top = `${clientY}px`;
-    const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.7;
-    const dist = 34 + Math.random() * 44;
-    p.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
-    p.style.setProperty('--dy', `${Math.sin(ang) * dist - 28}px`);
-    fxLayer.appendChild(p);
-    setTimeout(() => p.remove(), 920);
-  }
+function spawnTouchRipple(clientX, clientY) {
+  const ring = document.createElement('div');
+  ring.className = 'fx-ripple';
+  ring.style.left = `${clientX}px`;
+  ring.style.top = `${clientY}px`;
+  fxLayer.appendChild(ring);
+  setTimeout(() => ring.remove(), 400);
 }
 
 function bumpSquishCounter(zone, clientX, clientY, showPopup = true) {
@@ -687,12 +703,7 @@ function bumpSquishCounter(zone, clientX, clientY, showPopup = true) {
     const list = dict.zones[zone] || dict.zones.back;
     const phrase = list[Math.floor(Math.random() * list.length)];
     spawnPopText(clientX, clientY, phrase);
-    const icons =
-      zone === 'nose' ? ['✨', '🩷', '💫'] :
-      zone === 'white_toe' ? ['🤍', '🐾', '✨'] :
-      zone === 'cheeks' || zone === 'chin_locket' ? ['💛', '✨', '🐾'] :
-      ['🍮', '✨', '💛'];
-    spawnParticles(clientX, clientY, icons, 4);
+    spawnTouchRipple(clientX, clientY);
   }
 }
 
@@ -707,9 +718,8 @@ function updateMoodDisplay(energy) {
   currentMood = nextMood;
 
   const dict = getDict(currentLang);
-  const [emoji, label] = dict.moods[nextMood] || dict.moods.calm;
-  moodEmojiEl.textContent = emoji;
-  moodTextEl.textContent = label;
+  moodTextEl.textContent = dict.moods[nextMood] || dict.moods.calm;
+  if (moodDotEl) moodDotEl.classList.toggle('active', nextMood !== 'calm');
 }
 
 // =========================================================================
@@ -943,7 +953,7 @@ btnAudio.addEventListener('click', () => {
   const next = !audio.enabled;
   audio.setEnabled(next);
   btnAudio.classList.toggle('active', next);
-  audioIcon.textContent = next ? '🔊' : '🔇';
+  audioIcon.innerHTML = iconHtml(next ? 'volume2' : 'volumeX');
 });
 
 btnCompare.addEventListener('click', () => {
@@ -1136,7 +1146,7 @@ function animate() {
   if (activeRig) {
     const energy = activeRig.engine.update(dt, () => {
       audio.playSlamBoing();
-      spawnParticles(window.innerWidth * 0.5, window.innerHeight * 0.54, ['🍮', '✨', '💫', '🐾'], 8);
+      spawnTouchRipple(window.innerWidth * 0.5, window.innerHeight * 0.54);
     });
 
     const dropH = activeRig.engine.global.dropY;

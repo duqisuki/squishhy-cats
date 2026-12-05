@@ -10,12 +10,12 @@ import * as THREE from 'three';
 export const LIGHTING_PRESETS = {
   portrait: {
     id: 'portrait',
-    icon: '✨',
+    iconName: 'portrait',
     i18nKey: 'envPortrait',
-    // Deep espresso-charcoal velvet studio with warm spotlight glow behind the cat
-    bgCenter: '#342b27',
-    bgMid: '#1c181a',
-    bgEdge: '#0a090e',
+    // Warm Dark studio velvet backdrop harmonized with the Warm Dark UI ramp
+    bgCenter: '#2c2622',
+    bgMid: '#181614',
+    bgEdge: '#0f0e0d',
     haloColor: 'rgba(255, 206, 152, 0.12)',
     exposure: 0.96,
     envIntensity: 0.42,
@@ -46,7 +46,7 @@ export const LIGHTING_PRESETS = {
 
   sunset: {
     id: 'sunset',
-    icon: '🌅',
+    iconName: 'sunset',
     i18nKey: 'envSunset',
     // Golden-hour window sunlight with deep twilight-plum shadows
     bgCenter: '#462a24',
@@ -79,7 +79,7 @@ export const LIGHTING_PRESETS = {
 
   window: {
     id: 'window',
-    icon: '☀️',
+    iconName: 'window',
     i18nKey: 'envWindow',
     // Crisp Scandinavian daylight window — natural, bright, true-to-photo coat colors
     bgCenter: '#d8e1ec',
@@ -112,7 +112,7 @@ export const LIGHTING_PRESETS = {
 
   neon: {
     id: 'neon',
-    icon: '🌌',
+    iconName: 'neon',
     i18nKey: 'envNeon',
     // Moody cyber-cozy midnight desk with crisp cyan + magenta rim glow
     bgCenter: '#231842',
