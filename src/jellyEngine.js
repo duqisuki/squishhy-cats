@@ -47,8 +47,9 @@ export const PHYSICS_PRESETS = {
  *  - Whole-body modal squash-and-stretch + lateral pudding sway + drop-slam bounce work seamlessly at 60fps!
  */
 export class SquishyJellyEngine {
-  constructor(catRoot) {
+  constructor(catRoot, catId = 'toaster') {
     this.catRoot = catRoot;
+    this.catId = catId;
     this.meshes = [];
     this.bodyMesh = null;
     this.eyes = [];
@@ -238,16 +239,44 @@ export class SquishyJellyEngine {
   }
 
   /**
-   * Identify which cute anatomical zone of the Hunyuan3D cat was touched (glTF Y-up coords)!
+   * Identify which cute anatomical zone of the active Hunyuan3D cat was touched (glTF Y-up coords)!
    */
   identifyZone(rootPoint) {
     const { x, y, z } = rootPoint;
-    // Right front paw white toe tip: X around -0.09..-0.06, Z around +0.35..+0.43
+    if (this.catId === 'tigra') {
+      // Blender nose=[-0.08, 0.084, 0.326] -> glTF Y-up (-0.08, 0.326, -0.084)
+      if (Math.hypot(x + 0.08, y - 0.326, z + 0.084) < 0.05) return 'nose';
+      if (y > 0.39) return 'ears';
+      if (y > 0.27 && z < 0.02) return 'head';
+      if (z > 0.16 && y < 0.12) return 'tail';
+      if (x < -0.10 && y < 0.16) return 'paws';
+      if (y > 0.10 && z > -0.06 && z < 0.15) return 'cheeks';
+      return 'back';
+    }
+    if (this.catId === 'pinky') {
+      // Blender nose=[0.141, -0.122, 0.235] -> glTF Y-up (0.141, 0.235, 0.122)
+      if (Math.hypot(x - 0.141, y - 0.235, z - 0.122) < 0.045) return 'nose';
+      if (y > 0.285) return 'ears';
+      if (x > 0.20 && y < 0.11) return 'paws';
+      if (x < -0.20 && y < 0.12) return 'tail';
+      if (x > 0.04 && y > 0.16) return 'head';
+      return 'back';
+    }
+    if (this.catId === 'yenyen') {
+      // Blender nose=[0.035, -0.319, 0.216] -> glTF Y-up (0.035, 0.216, 0.319)
+      if (Math.hypot(x - 0.035, y - 0.216, z - 0.319) < 0.045) return 'nose';
+      if (y > 0.285 && z > 0.10) return 'ears';
+      if (z > 0.22 && y < 0.11) return 'paws';
+      if (z > 0.14 && y > 0.15) return 'cheeks';
+      if (z < -0.18 && y < 0.12) return 'tail';
+      if (z < -0.06) return 'haunches';
+      return 'back';
+    }
+    // Default: Toaster (#1)
     if (z > 0.34 && x < -0.062) return 'white_toe';
     if (z > 0.33) return 'paws';
     if (z > 0.21 && y < 0.11) return 'legs';
     if (y > 0.268 && z > 0.05 && z < 0.21) return 'ears';
-    // Measured nose tip in glTF Y-up: (0.031, 0.218, +0.214)
     if (Math.hypot(x - 0.031, y - 0.218, z - 0.214) < 0.032) return 'nose';
     if (z > 0.14 && y > 0.18 && y < 0.25) return 'cheeks';
     if (z > 0.14 && y >= 0.11 && y <= 0.195 && Math.abs(x - 0.015) < 0.055) return 'chin_locket';

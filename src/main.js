@@ -13,113 +13,130 @@ import {
 } from './i18n.js';
 
 // =========================================================================
-// Playable Cat Roster (Cat #1 is ALWAYS the 1-to-1 Black Cat "Тостер" / "Toaster"!)
+// All 4 Real 1-to-1 Hunyuan3D Cats Roster!
 // =========================================================================
 const CAT_ROSTER = [
   {
     id: 'toaster',
     featured: true,
-    locked: false,
+    modelUrl: './models/cat_squishy.glb',
     thumbPhoto: './refs/cat_front.jpg',
-    material: 'realistic',
-    physics: 'jelly',
+    photos: ['./refs/cat_front.jpg', './refs/cat_three_quarter.jpg', './refs/cat_top.jpg'],
     env: 'cozy',
     cushion: true,
     pitch: 1.0,
+    roughness: 0.84,
+    envIntensity: 0.28,
+    views: {
+      hero:  { pos: [0.44, 0.44, 0.94], target: [-0.01, 0.11, 0.06] },
+      face:  { pos: [0.22, 0.27, 0.56], target: [0.01, 0.22, 0.15] },
+      paw:   { pos: [-0.28, 0.15, 0.66], target: [-0.08, 0.03, 0.39] },
+      top:   { pos: [0.02, 1.02, 0.16], target: [0.0, 0.10, 0.05] },
+      side:  { pos: [-0.95, 0.26, 0.05], target: [0.0, 0.13, 0.05] },
+      under: { pos: [0.22, -0.34, 0.72], target: [0.0, 0.04, 0.28] },
+    },
   },
   {
-    id: 'gummy',
+    id: 'tigra',
     featured: false,
-    locked: false,
-    thumbVariant: 'variant-gummy',
-    thumbEmoji: '🍇',
-    material: 'gummy',
-    physics: 'jelly',
-    env: 'neon',
+    modelUrl: './models/tigra_squishy.glb',
+    thumbPhoto: './refs/tigra_front.jpg',
+    photos: ['./refs/tigra_front.jpg', './refs/tigra_three_quarter.jpg', './refs/tigra_top.jpg'],
+    env: 'cozy',
     cushion: false,
-    pitch: 1.24,
-  },
-  {
-    id: 'mochi',
-    featured: false,
-    locked: false,
-    thumbVariant: 'variant-mochi',
-    thumbEmoji: '🍡',
-    material: 'mochi',
-    physics: 'mochi',
-    env: 'daylight',
-    cushion: true,
     pitch: 1.12,
+    roughness: 0.88,
+    envIntensity: 0.24,
+    views: {
+      hero:  { pos: [0.36, 0.58, 0.98], target: [-0.02, 0.18, 0.02] },
+      face:  { pos: [-0.14, 0.38, 0.48], target: [-0.07, 0.33, -0.06] },
+      paw:   { pos: [-0.42, 0.24, 0.64], target: [-0.14, 0.08, 0.08] },
+      top:   { pos: [0.02, 1.08, 0.18], target: [0.0, 0.16, 0.0] },
+      side:  { pos: [-0.95, 0.34, 0.10], target: [0.0, 0.18, 0.0] },
+      under: { pos: [0.18, -0.30, 0.84], target: [0.0, 0.10, 0.0] },
+    },
   },
   {
-    id: 'caramel',
+    id: 'pinky',
     featured: false,
-    locked: false,
-    thumbVariant: 'variant-caramel',
-    thumbEmoji: '🍮',
-    material: 'caramel',
-    physics: 'trampoline',
+    modelUrl: './models/pinky_squishy.glb',
+    thumbPhoto: './refs/pinky_front.jpg',
+    photos: ['./refs/pinky_front.jpg', './refs/pinky_three_quarter.jpg', './refs/pinky_top.jpg'],
     env: 'cozy',
     cushion: true,
-    pitch: 1.06,
+    pitch: 1.18,
+    roughness: 0.86,
+    envIntensity: 0.26,
+    views: {
+      hero:  { pos: [0.34, 0.44, 0.96], target: [0.02, 0.14, 0.02] },
+      face:  { pos: [0.22, 0.28, 0.54], target: [0.11, 0.23, 0.08] },
+      paw:   { pos: [0.46, 0.22, 0.62], target: [0.26, 0.05, 0.08] },
+      top:   { pos: [0.02, 1.04, 0.14], target: [0.0, 0.12, 0.0] },
+      side:  { pos: [-0.92, 0.28, 0.16], target: [0.0, 0.14, 0.0] },
+      under: { pos: [0.20, -0.32, 0.78], target: [0.0, 0.06, 0.0] },
+    },
   },
   {
-    id: 'soon',
+    id: 'yenyen',
     featured: false,
-    locked: true,
-    thumbVariant: 'variant-soon',
-    thumbEmoji: '✨',
+    modelUrl: './models/yenyen_squishy.glb',
+    thumbPhoto: './refs/yenyen_front.jpg',
+    photos: ['./refs/yenyen_front.jpg', './refs/yenyen_three_quarter.jpg', './refs/yenyen_top.jpg'],
+    env: 'cozy',
+    cushion: true,
+    pitch: 1.05,
+    roughness: 0.88,
+    envIntensity: 0.24,
+    views: {
+      hero:  { pos: [0.42, 0.44, 0.86], target: [0.0, 0.15, 0.03] },
+      face:  { pos: [0.08, 0.25, 0.64], target: [0.02, 0.21, 0.24] },
+      paw:   { pos: [0.16, 0.16, 0.68], target: [0.0, 0.05, 0.26] },
+      top:   { pos: [0.02, 0.98, 0.12], target: [0.0, 0.14, 0.0] },
+      side:  { pos: [-0.88, 0.28, 0.04], target: [0.0, 0.16, 0.0] },
+      under: { pos: [0.18, -0.32, 0.70], target: [0.0, 0.08, 0.0] },
+    },
   },
 ];
-
-const CAMERA_VIEWS = {
-  hero:  { pos: [0.44, 0.44, 0.94], target: [-0.01, 0.11, 0.06] },
-  face:  { pos: [0.22, 0.27, 0.56], target: [0.01, 0.22, 0.15] },
-  paw:   { pos: [-0.28, 0.15, 0.66], target: [-0.08, 0.03, 0.39] },
-  top:   { pos: [0.02, 1.02, 0.16], target: [0.0, 0.10, 0.05] },
-  side:  { pos: [-0.95, 0.26, 0.05], target: [0.0, 0.13, 0.05] },
-  under: { pos: [0.22, -0.34, 0.72], target: [0.0, 0.04, 0.28] },
-};
 
 const ENVIRONMENTS = {
   cozy: {
     bgTop: '#241e1d',
     bgBot: '#110f12',
     keyColor: 0xfff1e0,
-    keyInt: 2.15,
+    keyInt: 2.05,
     fillColor: 0xb7d2ff,
-    fillInt: 0.95,
+    fillInt: 0.92,
     rimColor: 0xffcfa6,
-    rimInt: 2.35,
+    rimInt: 2.15,
     hemiSky: 0xffe6cc,
     hemiGround: 0x221d24,
-    hemiInt: 0.58,
+    hemiInt: 0.56,
   },
   neon: {
     bgTop: '#191430',
     bgBot: '#090912',
     keyColor: 0xe6e0ff,
-    keyInt: 1.95,
+    keyInt: 1.9,
     fillColor: 0x56d8ff,
-    fillInt: 1.45,
+    fillInt: 1.4,
     rimColor: 0xff6bd6,
-    rimInt: 2.85,
+    rimInt: 2.75,
     hemiSky: 0xb19cff,
     hemiGround: 0x161224,
-    hemiInt: 0.65,
+    hemiInt: 0.62,
   },
   daylight: {
     bgTop: '#cfd8e4',
     bgBot: '#94a0b2',
     keyColor: 0xffffff,
-    keyInt: 2.35,
+    keyInt: 2.15,
     fillColor: 0xdceaff,
-    fillInt: 1.15,
+    fillInt: 1.05,
     rimColor: 0xffffff,
-    rimInt: 1.95,
+    rimInt: 1.85,
     hemiSky: 0xffffff,
     hemiGround: 0x5c6473,
-    hemiInt: 0.82,
+    hemiInt: 0.78,
   },
 };
 
@@ -128,9 +145,20 @@ const ENVIRONMENTS = {
 // =========================================================================
 let currentLang = detectBrowserLanguage();
 let activeCatId = 'toaster';
-let activeCatPitch = 1.0;
-let modelsLoaded = false;
-let waitingForModelAfterPick = false;
+let activeCatCfg = CAT_ROSTER[0];
+let activeMaterialMode = 'realistic';
+let activePhysicsPreset = 'jelly';
+let interactionMode = 'knead';
+let squishCount = 0;
+let lastInteractionTime = 0;
+let currentMood = 'calm';
+let camLerp = null;
+
+// Cache of loaded 3D cat rigs: { [catId]: { root, engine, meshes, bodyMesh, mats: { realistic, gummy, mochi } } }
+const loadedCats = new Map();
+let activeRig = null;
+let cushionRoot = null;
+let loadRequestToken = 0;
 
 const canvas = document.getElementById('scene-canvas');
 const fxLayer = document.getElementById('fx-layer');
@@ -150,7 +178,14 @@ const squishCounterEl = document.getElementById('squish-counter');
 const moodEmojiEl = document.getElementById('mood-emoji');
 const moodTextEl = document.getElementById('mood-text');
 
+const compareCard = document.getElementById('compare-card');
+const btnCompare = document.getElementById('btn-compare');
+const compareImg = document.getElementById('compare-img');
+const compareTabs = Array.from(document.querySelectorAll('.compare-tab'));
+const compareNotesEl = document.querySelector('.compare-notes');
+
 const chkCushion = document.getElementById('chk-cushion');
+const chkEyetrack = document.getElementById('chk-eyetrack');
 const slJelliness = document.getElementById('sl-jelliness');
 const slBounciness = document.getElementById('sl-bounciness');
 const slRadius = document.getElementById('sl-radius');
@@ -171,7 +206,7 @@ const renderer = new THREE.WebGLRenderer({
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.98;
+renderer.toneMappingExposure = 0.96;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -181,7 +216,7 @@ const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 const roomEnv = new RoomEnvironment();
 scene.environment = pmrem.fromScene(roomEnv, 0.04).texture;
-scene.environmentIntensity = 0.45;
+scene.environmentIntensity = 0.42;
 roomEnv.dispose();
 
 function makeBackdropTexture(topHex, botHex) {
@@ -200,21 +235,21 @@ function makeBackdropTexture(topHex, botHex) {
 }
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.04, 25);
-camera.position.set(...CAMERA_VIEWS.hero.pos);
+camera.position.set(...CAT_ROSTER[0].views.hero.pos);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.065;
 controls.minDistance = 0.34;
-controls.maxDistance = 2.4;
+controls.maxDistance = 2.5;
 controls.maxPolarAngle = Math.PI * 0.88;
-controls.target.set(...CAMERA_VIEWS.hero.target);
+controls.target.set(...CAT_ROSTER[0].views.hero.target);
 controls.update();
 
-const hemiLight = new THREE.HemisphereLight(0xffe6cc, 0x221d24, 0.58);
+const hemiLight = new THREE.HemisphereLight(0xffe6cc, 0x221d24, 0.56);
 scene.add(hemiLight);
 
-const keyLight = new THREE.DirectionalLight(0xfff1e0, 2.15);
+const keyLight = new THREE.DirectionalLight(0xfff1e0, 2.05);
 keyLight.position.set(1.4, 2.1, 1.5);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(2048, 2048);
@@ -229,15 +264,15 @@ keyLight.shadow.normalBias = 0.014;
 keyLight.shadow.radius = 4;
 scene.add(keyLight);
 
-const fillLight = new THREE.DirectionalLight(0xb7d2ff, 0.95);
+const fillLight = new THREE.DirectionalLight(0xb7d2ff, 0.92);
 fillLight.position.set(-1.7, 1.1, 1.0);
 scene.add(fillLight);
 
-const rimLight = new THREE.DirectionalLight(0xffcfa6, 2.35);
+const rimLight = new THREE.DirectionalLight(0xffcfa6, 2.15);
 rimLight.position.set(-0.3, 1.6, -2.1);
 scene.add(rimLight);
 
-const eyeGlintLight = new THREE.PointLight(0xffffff, 0.55, 2.8);
+const eyeGlintLight = new THREE.PointLight(0xffffff, 0.45, 2.8);
 eyeGlintLight.position.set(-0.22, 0.42, 0.92);
 scene.add(eyeGlintLight);
 
@@ -254,11 +289,11 @@ sctx.fillRect(0, 0, 256, 256);
 const shadowTex = new THREE.CanvasTexture(shadowCanvas);
 
 const contactShadow = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.85, 1.05),
+  new THREE.PlaneGeometry(0.92, 1.08),
   new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.72 })
 );
 contactShadow.rotation.x = -Math.PI / 2;
-contactShadow.position.set(0, -0.004, 0.04);
+contactShadow.position.set(0, -0.004, 0.02);
 contactShadow.visible = false;
 scene.add(contactShadow);
 
@@ -297,194 +332,206 @@ function applyEnvironment(envKey) {
 applyEnvironment('cozy');
 
 // =========================================================================
-// Load Blender Hunyuan3D GLB Models (preloaded smoothly in background!)
+// Multi-Cat GLB Loader & Cache (Toaster, Tigra, Pinky, Yen-Yen!)
 // =========================================================================
 const audio = new CatAudioEngine();
 const loader = new GLTFLoader();
-
-let catRoot = null;
-let cushionRoot = null;
-let jellyEngine = null;
-let catMeshesForRaycast = [];
-let originalBodyMaterial = null;
-let gummyBodyMaterial = null;
-let mochiBodyMaterial = null;
-let caramelBodyMaterial = null;
-let bodyMeshObj = null;
-
-let interactionMode = 'knead';
-let squishCount = 0;
-let lastInteractionTime = 0;
-let currentMood = 'calm';
-let camLerp = null;
 
 function setProgress(pct, text) {
   progressFill.style.width = `${pct}%`;
   progressLabel.textContent = text || `${Math.round(pct)}%`;
 }
 
-function applyCatMaterial(matKey) {
-  if (!bodyMeshObj) return;
-  if (matKey === 'realistic') bodyMeshObj.material = originalBodyMaterial;
-  else if (matKey === 'gummy') bodyMeshObj.material = gummyBodyMaterial;
-  else if (matKey === 'mochi') bodyMeshObj.material = mochiBodyMaterial;
-  else if (matKey === 'caramel') bodyMeshObj.material = caramelBodyMaterial;
+async function ensureCushionLoaded() {
+  if (cushionRoot) return cushionRoot;
+  const cushGltf = await new Promise((resolve, reject) => {
+    loader.load('./models/floral_cushion.glb', resolve, undefined, reject);
+  });
+  cushionRoot = cushGltf.scene;
+  cushionRoot.traverse((o) => {
+    if (o.isMesh) {
+      o.receiveShadow = true;
+      o.castShadow = true;
+      if (o.material && o.material.isMeshStandardMaterial) {
+        o.material.color.setHex(0xb8a89c);
+        o.material.roughness = 0.94;
+        o.material.envMapIntensity = 0.32;
+        o.material.needsUpdate = true;
+      }
+    }
+  });
+  scene.add(cushionRoot);
+  return cushionRoot;
+}
 
+async function loadCatRig(cfg, showProgress = false) {
+  if (loadedCats.has(cfg.id)) return loadedCats.get(cfg.id);
+
+  const dict = getDict(currentLang);
+  if (showProgress) setProgress(14, dict.loadingCat);
+
+  const gltf = await new Promise((resolve, reject) => {
+    loader.load(
+      cfg.modelUrl,
+      resolve,
+      (xhr) => {
+        if (showProgress && xhr.total) {
+          const p = 14 + (xhr.loaded / xhr.total) * 76;
+          setProgress(p, `${Math.round(p)}%`);
+        }
+      },
+      reject
+    );
+  });
+
+  const root = gltf.scene;
+  root.name = `CatRig_${cfg.id}`;
+  const meshes = [];
+  let bodyMesh = null;
+  let realisticMat = null;
+  let gummyMat = null;
+  let mochiMat = null;
+
+  root.traverse((obj) => {
+    if (!obj.isMesh) return;
+    obj.castShadow = true;
+    obj.receiveShadow = true;
+    meshes.push(obj);
+
+    const n = obj.name.toLowerCase();
+    const mat = obj.material;
+    if (mat && mat.isMeshStandardMaterial) {
+      if (n.includes('body') || n.includes('torso') || n.includes('hunyuan') || n.includes('material') || obj.geometry.attributes.position.count > 5000) {
+        bodyMesh = obj;
+        mat.envMapIntensity = cfg.envIntensity;
+        mat.roughness = cfg.roughness;
+        mat.needsUpdate = true;
+        realisticMat = mat;
+
+        gummyMat = new THREE.MeshPhysicalMaterial({
+          map: mat.map,
+          normalMap: mat.normalMap,
+          color: new THREE.Color(0xc4b0f8),
+          roughness: 0.08,
+          metalness: 0.02,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.04,
+          transmission: 0.56,
+          thickness: 0.35,
+          ior: 1.44,
+          attenuationColor: new THREE.Color(0x6d42b8),
+          attenuationDistance: 0.25,
+          sheen: 0.6,
+          sheenColor: new THREE.Color(0xdccfff),
+          envMapIntensity: 1.35,
+        });
+
+        mochiMat = new THREE.MeshPhysicalMaterial({
+          map: mat.map,
+          color: new THREE.Color(0xf3ece6),
+          roughness: 0.84,
+          metalness: 0.0,
+          sheen: 0.95,
+          sheenRoughness: 0.44,
+          sheenColor: new THREE.Color(0xffefe2),
+          clearcoat: 0.05,
+          envMapIntensity: 0.58,
+        });
+      }
+    }
+  });
+
+  root.visible = false;
+  scene.add(root);
+  const engine = new SquishyJellyEngine(root, cfg.id);
+
+  const rig = {
+    id: cfg.id,
+    root,
+    engine,
+    meshes,
+    bodyMesh,
+    mats: { realistic: realisticMat, gummy: gummyMat, mochi: mochiMat },
+  };
+  loadedCats.set(cfg.id, rig);
+  return rig;
+}
+
+function applyMaterialModeToActive(matKey) {
+  activeMaterialMode = matKey;
+  if (activeRig && activeRig.bodyMesh && activeRig.mats[matKey]) {
+    activeRig.bodyMesh.material = activeRig.mats[matKey];
+  }
   document.querySelectorAll('#material-modes .chip').forEach((b) => {
     b.classList.toggle('active', b.dataset.mat === matKey);
   });
 }
 
-function applyCatProfile(catId, triggerWelcome = false) {
-  const cfg = CAT_ROSTER.find((c) => c.id === catId && !c.locked) || CAT_ROSTER[0];
-  activeCatId = cfg.id;
-  activeCatPitch = cfg.pitch || 1.0;
+function syncCompareWidgetForActiveCat() {
+  const dict = getDict(currentLang);
+  const info = dict.cats[activeCatId] || dict.cats.toaster;
+  const photos = activeCatCfg.photos || [];
+  compareTabs.forEach((tab, idx) => {
+    if (photos[idx]) tab.dataset.src = photos[idx];
+    tab.classList.toggle('active', idx === 0);
+  });
+  if (photos[0]) compareImg.src = photos[0];
 
-  applyCatMaterial(cfg.material);
-  applyEnvironment(cfg.env);
-
-  if (cushionRoot) cushionRoot.visible = cfg.cushion;
-  contactShadow.visible = !cfg.cushion;
-  chkCushion.checked = cfg.cushion;
-
-  if (jellyEngine) {
-    jellyEngine.applyPreset(cfg.physics);
-    syncSlidersFromParams();
-    document.querySelectorAll('#physics-presets .chip').forEach((b) => {
-      b.classList.toggle('active', b.dataset.preset === cfg.physics);
-    });
-    if (triggerWelcome) {
-      jellyEngine.resetDeformation();
-      setTimeout(() => jellyEngine.triggerWholeJiggle(), 140);
-    }
+  if (compareNotesEl && info.compareNotes) {
+    compareNotesEl.innerHTML = info.compareNotes.map((line) => `<span>${line}</span>`).join('');
   }
-
-  updateActiveCatHeader();
-  renderCatGrid();
 }
 
-async function loadModels() {
+async function activateCat(catId, hideSelector = false) {
+  const cfg = CAT_ROSTER.find((c) => c.id === catId) || CAT_ROSTER[0];
+  const myToken = ++loadRequestToken;
+  activeCatId = cfg.id;
+  activeCatCfg = cfg;
+
+  if (hideSelector) selectorOverlay.classList.add('hidden');
+
+  const alreadyCached = loadedCats.has(cfg.id);
+  if (!alreadyCached && hideSelector) {
+    loaderEl.classList.remove('hidden');
+    setProgress(8, getDict(currentLang).loadingCat);
+  }
+
   try {
-    const dict = getDict(currentLang);
-    setProgress(18, dict.loadingCat);
-    const catGltf = await new Promise((resolve, reject) => {
-      loader.load(
-        './models/cat_squishy.glb',
-        resolve,
-        (xhr) => {
-          if (xhr.total) {
-            const p = 18 + (xhr.loaded / xhr.total) * 62;
-            setProgress(p, `${Math.round(p)}%`);
-          }
-        },
-        reject
-      );
-    });
+    const [rig] = await Promise.all([loadCatRig(cfg, !alreadyCached && hideSelector), ensureCushionLoaded()]);
+    if (myToken !== loadRequestToken) return; // Superseded by another rapid click
 
-    catRoot = catGltf.scene;
-    catRoot.name = 'SquishyCatRoot';
+    // Hide previous cat, show newly activated cat
+    for (const r of loadedCats.values()) {
+      r.root.visible = r.id === cfg.id;
+    }
+    activeRig = rig;
 
-    catRoot.traverse((obj) => {
-      if (!obj.isMesh) return;
-      obj.castShadow = true;
-      obj.receiveShadow = true;
-      catMeshesForRaycast.push(obj);
+    // Reset & apply active material + physics preset
+    applyMaterialModeToActive('realistic');
+    activeRig.engine.applyPreset(activePhysicsPreset);
+    activeRig.engine.eyeTrackEnabled = chkEyetrack.checked;
+    activeRig.engine.resetDeformation();
+    syncSlidersFromParams();
 
-      const n = obj.name.toLowerCase();
-      const mat = obj.material;
-      if (mat && mat.isMeshStandardMaterial) {
-        if (n.includes('body') || n.includes('torso') || n.includes('hunyuan') || obj.geometry.attributes.position.count > 5000) {
-          bodyMeshObj = obj;
-          mat.envMapIntensity = 0.28;
-          mat.roughness = 0.84;
-          mat.needsUpdate = true;
-          originalBodyMaterial = mat;
+    // Cushion & environment setup per cat
+    applyEnvironment(cfg.env);
+    if (cushionRoot) cushionRoot.visible = cfg.cushion;
+    contactShadow.visible = !cfg.cushion;
+    chkCushion.checked = cfg.cushion;
 
-          gummyBodyMaterial = new THREE.MeshPhysicalMaterial({
-            map: mat.map,
-            normalMap: mat.normalMap,
-            color: new THREE.Color(0xb096f5),
-            roughness: 0.08,
-            metalness: 0.02,
-            clearcoat: 1.0,
-            clearcoatRoughness: 0.04,
-            transmission: 0.58,
-            thickness: 0.35,
-            ior: 1.44,
-            attenuationColor: new THREE.Color(0x5e34a8),
-            attenuationDistance: 0.25,
-            sheen: 0.65,
-            sheenColor: new THREE.Color(0xd5c4ff),
-            envMapIntensity: 1.45,
-          });
+    // Smoothly frame this cat's tailored hero camera
+    flyCameraTo('hero', !hideSelector);
 
-          mochiBodyMaterial = new THREE.MeshPhysicalMaterial({
-            map: mat.map,
-            color: new THREE.Color(0xeae2dc),
-            emissive: new THREE.Color(0x28211f),
-            emissiveIntensity: 0.55,
-            roughness: 0.82,
-            metalness: 0.0,
-            sheen: 1.0,
-            sheenRoughness: 0.42,
-            sheenColor: new THREE.Color(0xffefe2),
-            clearcoat: 0.06,
-            envMapIntensity: 0.68,
-          });
+    updateActiveCatHeader();
+    syncCompareWidgetForActiveCat();
+    renderCatGrid();
 
-          caramelBodyMaterial = new THREE.MeshPhysicalMaterial({
-            map: mat.map,
-            color: new THREE.Color(0xffb45c),
-            emissive: new THREE.Color(0x3a1c06),
-            emissiveIntensity: 0.55,
-            roughness: 0.22,
-            metalness: 0.06,
-            clearcoat: 0.88,
-            clearcoatRoughness: 0.12,
-            sheen: 0.5,
-            sheenColor: new THREE.Color(0xffe1a8),
-            envMapIntensity: 1.25,
-          });
-        } else if (n.includes('eye')) {
-          mat.roughness = 0.03;
-          mat.envMapIntensity = 1.45;
-          mat.needsUpdate = true;
-        }
-      }
-    });
-
-    scene.add(catRoot);
-    jellyEngine = new SquishyJellyEngine(catRoot);
-
-    setProgress(85, getDict(currentLang).loadingCushion);
-    const cushGltf = await new Promise((resolve, reject) => {
-      loader.load('./models/floral_cushion.glb', resolve, undefined, reject);
-    });
-    cushionRoot = cushGltf.scene;
-    cushionRoot.traverse((o) => {
-      if (o.isMesh) {
-        o.receiveShadow = true;
-        o.castShadow = true;
-        if (o.material && o.material.isMeshStandardMaterial) {
-          o.material.color.setHex(0xb8a89c);
-          o.material.roughness = 0.94;
-          o.material.envMapIntensity = 0.35;
-          o.material.needsUpdate = true;
-        }
-      }
-    });
-    scene.add(cushionRoot);
-
-    modelsLoaded = true;
-    setProgress(100, getDict(currentLang).loadingDone);
-    applyCatProfile(activeCatId, false);
-
-    if (waitingForModelAfterPick) {
-      waitingForModelAfterPick = false;
+    if (hideSelector) {
+      setProgress(100, getDict(currentLang).loadingDone);
       setTimeout(() => {
         loaderEl.classList.add('hidden');
-        jellyEngine.triggerWholeJiggle();
-      }, 160);
+        activeRig.engine.triggerWholeJiggle();
+      }, alreadyCached ? 40 : 180);
     }
   } catch (err) {
     console.error('GLB Load Error:', err);
@@ -503,7 +550,6 @@ function updateActiveCatHeader() {
 }
 
 function renderLanguageControls() {
-  // 1. Clean universal language pills in the welcome selector (no Windows flag-letter duplication!)
   selectorLangPills.innerHTML = '';
   for (const l of SUPPORTED_LANGS) {
     const btn = document.createElement('button');
@@ -516,7 +562,6 @@ function renderLanguageControls() {
     selectorLangPills.appendChild(btn);
   }
 
-  // 2. HUD dropdown trigger & menu
   const curMeta = SUPPORTED_LANGS.find((l) => l.code === currentLang) || SUPPORTED_LANGS[0];
   hudLangFlag.textContent = '🌐';
   hudLangCode.textContent = curMeta.label;
@@ -549,57 +594,31 @@ function renderCatGrid() {
     card.className = 'cat-card';
     card.dataset.catId = cat.id;
     if (cat.featured) card.classList.add('featured');
-    if (cat.locked) card.classList.add('locked');
-    if (!cat.locked && cat.id === activeCatId) card.classList.add('selected');
-
-    const badgeHtml = cat.featured
-      ? `<span class="cat-card-badge">${dict.selectFeaturedBadge}</span>`
-      : cat.locked
-        ? `<span class="cat-card-badge muted">${dict.selectSoonBadge}</span>`
-        : '';
-
-    const thumbHtml = cat.thumbPhoto
-      ? `<div class="cat-thumb"><img src="${cat.thumbPhoto}" alt="${info.name}" /></div>`
-      : `<div class="cat-thumb ${cat.thumbVariant || ''}"><span class="cat-thumb-emoji">${cat.thumbEmoji || '🐱'}</span></div>`;
+    if (cat.id === activeCatId) card.classList.add('selected');
 
     const tagsHtml = (info.tags || [])
       .map((t) => `<span class="cat-tag">${t}</span>`)
       .join('');
 
-    const ctaHtml = cat.locked
-      ? `<div class="cat-play-cta">${dict.selectSoonBadge}</div>`
-      : `<div class="cat-play-cta">${dict.selectPlayBtn} →</div>`;
-
     card.innerHTML = `
-      ${badgeHtml}
-      ${thumbHtml}
+      <span class="cat-card-badge">${info.badge}</span>
+      <div class="cat-thumb"><img src="${cat.thumbPhoto}" alt="${info.name}" /></div>
       <div class="cat-card-title-row">
         <span class="cat-card-name">${info.name}</span>
       </div>
       <div class="cat-card-subtitle">${info.subtitle}</div>
       <p class="cat-card-desc">${info.desc}</p>
-      ${tagsHtml ? `<div class="cat-tags">${tagsHtml}</div>` : ''}
-      ${ctaHtml}
+      <div class="cat-tags">${tagsHtml}</div>
+      <div class="cat-play-cta">${dict.selectPlayBtn} →</div>
     `;
 
-    if (!cat.locked) {
-      card.addEventListener('click', () => enterPlaygroundWithCat(cat.id));
-    }
+    card.addEventListener('click', () => {
+      audio.unlock();
+      audio.playSquish(0.7, cat.pitch);
+      activateCat(cat.id, true);
+    });
 
     catGridEl.appendChild(card);
-  }
-}
-
-function enterPlaygroundWithCat(catId) {
-  audio.unlock();
-  selectorOverlay.classList.add('hidden');
-  applyCatProfile(catId, modelsLoaded);
-
-  if (!modelsLoaded) {
-    waitingForModelAfterPick = true;
-    loaderEl.classList.remove('hidden');
-  } else {
-    audio.playSquish(0.7, activeCatPitch);
   }
 }
 
@@ -623,9 +642,8 @@ function setLanguage(langCode, persist = false) {
     if (dict[key] !== undefined) el.title = dict[key];
   });
 
-  // Update radius unit & mood text immediately
-  if (jellyEngine) {
-    valRadius.textContent = `${Number(jellyEngine.params.radius).toFixed(2)}${dict.unitMeter}`;
+  if (activeRig) {
+    valRadius.textContent = `${Number(activeRig.engine.params.radius).toFixed(2)}${dict.unitMeter}`;
   } else {
     valRadius.textContent = `0.12${dict.unitMeter}`;
   }
@@ -635,6 +653,7 @@ function setLanguage(langCode, persist = false) {
   moodTextEl.textContent = moodPair[1];
 
   updateActiveCatHeader();
+  syncCompareWidgetForActiveCat();
   renderLanguageControls();
   renderCatGrid();
 }
@@ -679,7 +698,7 @@ function bumpSquishCounter(zone, clientX, clientY, showPopup = true) {
     const phrase = list[Math.floor(Math.random() * list.length)];
     spawnPopText(clientX, clientY, phrase);
     const icons =
-      zone === 'nose' ? ['✨', '🖤', '💫'] :
+      zone === 'nose' ? ['✨', '🩷', '💫'] :
       zone === 'white_toe' ? ['🤍', '🐾', '✨'] :
       zone === 'cheeks' || zone === 'chin_locket' ? ['💛', '✨', '🐾'] :
       ['🍮', '✨', '💛'];
@@ -691,7 +710,7 @@ function updateMoodDisplay(energy) {
   const idleSec = (performance.now() - lastInteractionTime) / 1000;
   let nextMood = 'calm';
   if (energy > 0.65) nextMood = 'jelly';
-  else if (jellyEngine && jellyEngine.grab.active && interactionMode === 'knead') nextMood = 'purr';
+  else if (activeRig && activeRig.engine.grab.active && interactionMode === 'knead') nextMood = 'purr';
   else if (squishCount > 0 && idleSec < 4.5) nextMood = 'happy';
 
   if (nextMood === currentMood) return;
@@ -723,15 +742,15 @@ function updatePointerNDC(e) {
 }
 
 function raycastCat() {
-  if (!catMeshesForRaycast.length) return null;
+  if (!activeRig || !activeRig.meshes.length) return null;
   raycaster.setFromCamera(pointerNDC, camera);
-  const hits = raycaster.intersectObjects(catMeshesForRaycast, false);
+  const hits = raycaster.intersectObjects(activeRig.meshes, false);
   return hits.length ? hits[0] : null;
 }
 
 canvas.addEventListener('pointerdown', (e) => {
   if (!selectorOverlay.classList.contains('hidden')) return;
-  if (e.button !== 0 || interactionMode === 'orbit' || !jellyEngine) return;
+  if (e.button !== 0 || interactionMode === 'orbit' || !activeRig) return;
 
   audio.unlock();
   updatePointerNDC(e);
@@ -753,16 +772,19 @@ canvas.addEventListener('pointerdown', (e) => {
   dragPlane.setFromNormalAndCoplanarPoint(camDir.negate(), hit.point);
   dragStartWorld.copy(hit.point);
 
+  const engine = activeRig.engine;
+  const pitch = activeCatCfg.pitch || 1.0;
+
   if (interactionMode === 'poke') {
-    const zone = jellyEngine.addPoke(hit.point, worldNormal, 1.32);
-    audio.playSquish(0.95, (zone === 'nose' ? 1.35 : 1.0) * activeCatPitch);
+    const zone = engine.addPoke(hit.point, worldNormal, 1.32);
+    audio.playSquish(0.95, (zone === 'nose' ? 1.35 : 1.0) * pitch);
     if (zone === 'nose' || zone === 'white_toe' || Math.random() < 0.45) {
       audio.playZoneReaction(zone);
     }
     bumpSquishCounter(zone, e.clientX, e.clientY, true);
   } else {
-    const zone = jellyEngine.startGrab(hit.point, worldNormal, interactionMode);
-    audio.playSquish(0.72, 0.95 * activeCatPitch);
+    const zone = engine.startGrab(hit.point, worldNormal, interactionMode);
+    audio.playSquish(0.72, 0.95 * pitch);
     if (zone === 'nose' || zone === 'white_toe' || Math.random() < 0.35) {
       audio.playZoneReaction(zone);
     }
@@ -774,19 +796,22 @@ canvas.addEventListener('pointerdown', (e) => {
 
 canvas.addEventListener('pointermove', (e) => {
   updatePointerNDC(e);
-  if (jellyEngine) {
-    jellyEngine.setEyeTarget(pointerNDC.x, pointerNDC.y);
+  if (activeRig) {
+    activeRig.engine.setEyeTarget(pointerNDC.x, pointerNDC.y);
   }
 
-  if (isPointerDownOnCat && e.pointerId === activePointerId && jellyEngine) {
+  if (isPointerDownOnCat && e.pointerId === activePointerId && activeRig) {
+    const engine = activeRig.engine;
+    const pitch = activeCatCfg.pitch || 1.0;
+
     if (interactionMode === 'poke') {
       const hit = raycastCat();
       if (hit && performance.now() - lastPopupTime > 120) {
         const wn = hit.face
           ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize()
           : new THREE.Vector3(0, 1, 0);
-        jellyEngine.addPoke(hit.point, wn, 0.85);
-        audio.playSquish(0.65, 1.08 * activeCatPitch);
+        engine.addPoke(hit.point, wn, 0.85);
+        audio.playSquish(0.65, 1.08 * pitch);
         lastPopupTime = performance.now();
       }
       return;
@@ -800,20 +825,20 @@ canvas.addEventListener('pointermove', (e) => {
         hit && hit.face
           ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize()
           : null;
-      jellyEngine.updateGrab(delta, hit ? hit.point : null, wn);
+      engine.updateGrab(delta, hit ? hit.point : null, wn);
 
       const speed = delta.length();
       audio.setPurrIntensity(Math.min(1.0, 0.35 + speed * 4.0));
-      jellyEngine.purrTremor = Math.min(1.0, 0.4 + speed * 4.5);
+      engine.purrTremor = Math.min(1.0, 0.4 + speed * 4.5);
       if (hit && performance.now() - lastPopupTime > 260) {
-        audio.playSquish(0.45, (0.9 + Math.random() * 0.2) * activeCatPitch);
+        audio.playSquish(0.45, (0.9 + Math.random() * 0.2) * pitch);
         lastPopupTime = performance.now();
       }
     }
     return;
   }
 
-  if (selectorOverlay.classList.contains('hidden') && interactionMode !== 'orbit' && catMeshesForRaycast.length) {
+  if (selectorOverlay.classList.contains('hidden') && interactionMode !== 'orbit' && activeRig) {
     const hit = raycastCat();
     if (hit) {
       canvas.classList.add('on-cat');
@@ -840,12 +865,12 @@ function endCatPointer(e) {
   activePointerId = null;
   controls.enabled = true;
   canvas.classList.remove('squishing');
-  if (jellyEngine) {
+  if (activeRig) {
     if (interactionMode !== 'poke') {
-      jellyEngine.releaseGrab();
-      audio.playSquish(0.68, 1.18 * activeCatPitch);
+      activeRig.engine.releaseGrab();
+      audio.playSquish(0.68, 1.18 * (activeCatCfg.pitch || 1.0));
     }
-    jellyEngine.purrTremor = 0;
+    activeRig.engine.purrTremor = 0;
   }
   audio.setPurrIntensity(0);
 }
@@ -886,22 +911,22 @@ document.querySelectorAll('#interaction-modes .dock-btn').forEach((btn) => {
 });
 
 document.getElementById('btn-slam').addEventListener('click', () => {
-  if (!jellyEngine) return;
+  if (!activeRig) return;
   audio.unlock();
-  jellyEngine.triggerSlamBounce();
+  activeRig.engine.triggerSlamBounce();
   bumpSquishCounter('haunches', window.innerWidth * 0.5, window.innerHeight * 0.36, true);
 });
 
 document.getElementById('btn-jiggle').addEventListener('click', () => {
-  if (!jellyEngine) return;
+  if (!activeRig) return;
   audio.unlock();
-  jellyEngine.triggerWholeJiggle();
-  audio.playSquish(1.0, 0.88 * activeCatPitch);
+  activeRig.engine.triggerWholeJiggle();
+  audio.playSquish(1.0, 0.88 * (activeCatCfg.pitch || 1.0));
   bumpSquishCounter('back', window.innerWidth * 0.5, window.innerHeight * 0.42, true);
 });
 
 document.getElementById('btn-reset').addEventListener('click', () => {
-  if (jellyEngine) jellyEngine.resetDeformation();
+  if (activeRig) activeRig.engine.resetDeformation();
   flyCameraTo('hero');
 });
 
@@ -915,9 +940,6 @@ btnAudio.addEventListener('click', () => {
   audioIcon.textContent = next ? '🔊' : '🔇';
 });
 
-const compareCard = document.getElementById('compare-card');
-const btnCompare = document.getElementById('btn-compare');
-const compareImg = document.getElementById('compare-img');
 btnCompare.addEventListener('click', () => {
   const closed = compareCard.classList.toggle('hidden');
   btnCompare.classList.toggle('active', !closed);
@@ -926,9 +948,9 @@ document.getElementById('btn-compare-close').addEventListener('click', () => {
   compareCard.classList.add('hidden');
   btnCompare.classList.remove('active');
 });
-document.querySelectorAll('.compare-tab').forEach((tab) => {
+compareTabs.forEach((tab) => {
   tab.addEventListener('click', () => {
-    document.querySelectorAll('.compare-tab').forEach((t) => t.classList.remove('active'));
+    compareTabs.forEach((t) => t.classList.remove('active'));
     tab.classList.add('active');
     compareImg.src = tab.dataset.src;
   });
@@ -946,25 +968,27 @@ document.getElementById('btn-drawer-close').addEventListener('click', () => {
 });
 
 function syncSlidersFromParams() {
-  if (!jellyEngine) return;
+  if (!activeRig) return;
   const dict = getDict(currentLang);
-  slJelliness.value = jellyEngine.params.jelliness;
-  slBounciness.value = jellyEngine.params.bounciness;
-  slRadius.value = jellyEngine.params.radius;
-  valJelliness.textContent = Number(jellyEngine.params.jelliness).toFixed(2);
-  valBounciness.textContent = Number(jellyEngine.params.bounciness).toFixed(2);
-  valRadius.textContent = `${Number(jellyEngine.params.radius).toFixed(2)}${dict.unitMeter}`;
+  const p = activeRig.engine.params;
+  slJelliness.value = p.jelliness;
+  slBounciness.value = p.bounciness;
+  slRadius.value = p.radius;
+  valJelliness.textContent = Number(p.jelliness).toFixed(2);
+  valBounciness.textContent = Number(p.bounciness).toFixed(2);
+  valRadius.textContent = `${Number(p.radius).toFixed(2)}${dict.unitMeter}`;
 }
 
 document.querySelectorAll('#physics-presets .chip').forEach((btn) => {
   btn.addEventListener('click', () => {
+    activePhysicsPreset = btn.dataset.preset;
     document.querySelectorAll('#physics-presets .chip').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
-    if (jellyEngine) {
-      jellyEngine.applyPreset(btn.dataset.preset);
+    if (activeRig) {
+      activeRig.engine.applyPreset(activePhysicsPreset);
       syncSlidersFromParams();
-      jellyEngine.triggerWholeJiggle();
-      audio.playSquish(0.8, 1.05 * activeCatPitch);
+      activeRig.engine.triggerWholeJiggle();
+      audio.playSquish(0.8, 1.05 * (activeCatCfg.pitch || 1.0));
     }
   });
 });
@@ -972,24 +996,24 @@ document.querySelectorAll('#physics-presets .chip').forEach((btn) => {
 slJelliness.addEventListener('input', () => {
   const v = parseFloat(slJelliness.value);
   valJelliness.textContent = v.toFixed(2);
-  if (jellyEngine) jellyEngine.params.jelliness = v;
+  if (activeRig) activeRig.engine.params.jelliness = v;
 });
 slBounciness.addEventListener('input', () => {
   const v = parseFloat(slBounciness.value);
   valBounciness.textContent = v.toFixed(2);
-  if (jellyEngine) jellyEngine.params.bounciness = v;
+  if (activeRig) activeRig.engine.params.bounciness = v;
 });
 slRadius.addEventListener('input', () => {
   const v = parseFloat(slRadius.value);
   valRadius.textContent = `${v.toFixed(2)}${getDict(currentLang).unitMeter}`;
-  if (jellyEngine) jellyEngine.params.radius = v;
+  if (activeRig) activeRig.engine.params.radius = v;
 });
 
 document.querySelectorAll('#material-modes .chip').forEach((btn) => {
   btn.addEventListener('click', () => {
-    applyCatMaterial(btn.dataset.mat);
-    if (jellyEngine) jellyEngine.triggerWholeJiggle();
-    audio.playSquish(0.75, 1.15 * activeCatPitch);
+    applyMaterialModeToActive(btn.dataset.mat);
+    if (activeRig) activeRig.engine.triggerWholeJiggle();
+    audio.playSquish(0.75, 1.15 * (activeCatCfg.pitch || 1.0));
   });
 });
 
@@ -1002,13 +1026,21 @@ chkCushion.addEventListener('change', (e) => {
   if (cushionRoot) cushionRoot.visible = showCushion;
   contactShadow.visible = !showCushion;
 });
-document.getElementById('chk-eyetrack').addEventListener('change', (e) => {
-  if (jellyEngine) jellyEngine.eyeTrackEnabled = e.target.checked;
+chkEyetrack.addEventListener('change', (e) => {
+  if (activeRig) activeRig.engine.eyeTrackEnabled = e.target.checked;
 });
 
-function flyCameraTo(viewKey) {
-  const preset = CAMERA_VIEWS[viewKey];
+function flyCameraTo(viewKey, instant = false) {
+  const views = activeCatCfg.views || CAT_ROSTER[0].views;
+  const preset = views[viewKey] || views.hero;
   if (!preset) return;
+  if (instant) {
+    camLerp = null;
+    camera.position.set(...preset.pos);
+    controls.target.set(...preset.target);
+    controls.update();
+    return;
+  }
   camLerp = {
     t: 0,
     startPos: camera.position.clone(),
@@ -1034,7 +1066,7 @@ document.getElementById('btn-snapshot').addEventListener('click', () => {
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
   if (e.key === 'Escape' && !selectorOverlay.classList.contains('hidden')) {
-    enterPlaygroundWithCat(activeCatId);
+    activateCat(activeCatId, true);
     return;
   }
   if (!selectorOverlay.classList.contains('hidden')) return;
@@ -1045,12 +1077,12 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === '4') setMode('orbit');
   else if (e.code === 'Space') {
     e.preventDefault();
-    if (jellyEngine) {
+    if (activeRig) {
       audio.unlock();
-      jellyEngine.triggerSlamBounce();
+      activeRig.engine.triggerSlamBounce();
     }
   } else if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') {
-    if (jellyEngine) jellyEngine.resetDeformation();
+    if (activeRig) activeRig.engine.resetDeformation();
     flyCameraTo('hero');
   }
 });
@@ -1068,10 +1100,10 @@ if (typeof ResizeObserver !== 'undefined') {
 }
 
 // =========================================================================
-// Boot i18n, Start Preloading GLB, and Start 60fps Render Loop
+// Boot i18n, Preload Cat #1 (Toaster) Behind Selector, and Start 60fps Loop
 // =========================================================================
 setLanguage(currentLang, false);
-loadModels();
+activateCat('toaster', false);
 
 const clock = new THREE.Clock();
 
@@ -1089,14 +1121,14 @@ function animate() {
 
   controls.update();
 
-  if (jellyEngine) {
-    const energy = jellyEngine.update(dt, () => {
+  if (activeRig) {
+    const energy = activeRig.engine.update(dt, () => {
       audio.playSlamBoing();
       spawnParticles(window.innerWidth * 0.5, window.innerHeight * 0.54, ['🍮', '✨', '💫', '🐾'], 8);
     });
 
-    const dropH = jellyEngine.global.dropY;
-    const sq = jellyEngine.global.squash;
+    const dropH = activeRig.engine.global.dropY;
+    const sq = activeRig.engine.global.squash;
     const shScale = (1.0 - sq * 0.45) * (1.0 + dropH * 0.85);
     contactShadow.scale.set(shScale, shScale, 1);
     contactShadow.material.opacity = Math.max(0.18, 0.72 - dropH * 1.6);
