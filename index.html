@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Сквиш-Кот 3D • Модель 1-в-1 из Blender</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="canvas-wrap">
+      <canvas id="scene-canvas"></canvas>
+      <div id="fx-layer" aria-hidden="true"></div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loader" class="loader">
+      <div class="loader-card">
+        <div class="loader-cat-icon">🐈‍⬛</div>
+        <h1>Загружаем кота из Blender…</h1>
+        <p class="loader-sub">Модель 1-в-1 • 2K PBR-текстуры • Физика сквиш-желе</p>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <span id="progress-label" class="progress-label">0%</span>
+      </div>
+    </div>
+
+    <!-- Top Header Bar -->
+    <header class="hud-top">
+      <div class="brand-pill glass">
+        <span class="brand-dot"></span>
+        <div>
+          <div class="brand-title">Сквиш-Кот 3D</div>
+          <div class="brand-sub">Hunyuan3D Pro • Blender 5.3 • 100 агентов</div>
+        </div>
+      </div>
+
+      <div class="status-group">
+        <div class="mood-pill glass" id="mood-pill" title="Настроение кота">
+          <span class="mood-emoji" id="mood-emoji">😼</span>
+          <div class="mood-meta">
+            <span class="mood-text" id="mood-text">Спокойный босс</span>
+            <span class="squish-count">Мятий и тыков: <strong id="squish-counter">0</strong></span>
+          </div>
+        </div>
+
+        <button id="btn-compare" class="icon-btn glass" title="Сравнить 3D-модель с реальным фото">
+          <span>📷</span>
+          <span class="btn-label">Фото 1-в-1</span>
+        </button>
+
+        <button id="btn-audio" class="icon-btn glass active" title="Включить / выключить звук (мурр, мяу, желе)">
+          <span id="audio-icon">🔊</span>
+        </button>
+
+        <button id="btn-snapshot" class="icon-btn glass" title="Сохранить скриншот кота в PNG">
+          <span>📸</span>
+        </button>
+
+        <button id="btn-drawer" class="icon-btn glass" title="Настройки физики желе и света">
+          <span>🎛️</span>
+          <span class="btn-label">Физика</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Collapsible Photo Compare Widget -->
+    <aside id="compare-card" class="compare-card glass hidden">
+      <div class="card-head">
+        <span>Сравнение 1-в-1 с фото</span>
+        <button id="btn-compare-close" class="mini-close" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="compare-tabs">
+        <button class="compare-tab active" data-src="./refs/cat_front.jpg">Спереди</button>
+        <button class="compare-tab" data-src="./refs/cat_three_quarter.jpg">3/4</button>
+        <button class="compare-tab" data-src="./refs/cat_top.jpg">Сверху</button>
+      </div>
+      <div class="compare-img-wrap">
+        <img id="compare-img" src="./refs/cat_front.jpg" alt="Оригинальное фото кота" />
+      </div>
+      <div class="compare-notes">
+        <span>✓ Белый подбородок и V-пятно</span>
+        <span>✓ Белый пальчик на правой лапке</span>
+        <span>✓ Длинные вытянутые лапки и усы</span>
+      </div>
+    </aside>
+
+    <!-- Collapsible Physics & Visual Settings Drawer -->
+    <aside id="settings-drawer" class="settings-drawer glass hidden">
+      <div class="card-head">
+        <span>Настройки сквиш-желе</span>
+        <button id="btn-drawer-close" class="mini-close" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="section-label">Пресет физики</div>
+      <div class="chip-grid" id="physics-presets">
+        <button class="chip active" data-preset="jelly">🍮 Желе</button>
+        <button class="chip" data-preset="mochi">🍡 Моти-сквиш</button>
+        <button class="chip" data-preset="trampoline">🫧 Гипер-батут</button>
+        <button class="chip" data-preset="plush">🐾 Нежный кот</button>
+      </div>
+
+      <div class="section-label">Материал кота</div>
+      <div class="chip-grid three" id="material-modes">
+        <button class="chip active" data-mat="realistic">🐈‍⬛ Реализм</button>
+        <button class="chip" data-mat="gummy">🍇 Мармелад</button>
+        <button class="chip" data-mat="mochi">☁️ Моти</button>
+      </div>
+
+      <div class="section-label">Освещение и сцена</div>
+      <div class="chip-grid three" id="env-modes">
+        <button class="chip active" data-env="cozy">🛋️ Диван</button>
+        <button class="chip" data-env="neon">🌌 Неон</button>
+        <button class="chip" data-env="daylight">☀️ Студия</button>
+      </div>
+
+      <div class="sliders-block">
+        <label class="slider-row">
+          <div class="slider-head"><span>Желейность (амплитуда)</span><strong id="val-jelliness">1.00</strong></div>
+          <input id="sl-jelliness" type="range" min="0.3" max="2.0" step="0.05" value="1.0" />
+        </label>
+        <label class="slider-row">
+          <div class="slider-head"><span>Упругость (колебания)</span><strong id="val-bounciness">0.85</strong></div>
+          <input id="sl-bounciness" type="range" min="0.2" max="1.4" step="0.05" value="0.85" />
+        </label>
+        <label class="slider-row">
+          <div class="slider-head"><span>Радиус нажатия</span><strong id="val-radius">0.12м</strong></div>
+          <input id="sl-radius" type="range" min="0.05" max="0.22" step="0.01" value="0.12" />
+        </label>
+      </div>
+
+      <div class="toggles-block">
+        <label class="toggle-row">
+          <span>Цветочная подушка (как на фото)</span>
+          <input id="chk-cushion" type="checkbox" checked />
+        </label>
+        <label class="toggle-row">
+          <span>Взгляд кота следит за курсором</span>
+          <input id="chk-eyetrack" type="checkbox" checked />
+        </label>
+      </div>
+
+      <div class="section-label">Ракурсы камеры</div>
+      <div class="chip-grid three" id="camera-views">
+        <button class="chip" data-view="hero">Общий</button>
+        <button class="chip" data-view="face">Мордочка</button>
+        <button class="chip" data-view="paw">Белый пальчик</button>
+        <button class="chip" data-view="top">Сверху</button>
+        <button class="chip" data-view="side">Сбоку</button>
+        <button class="chip" data-view="under">Лапки снизу</button>
+      </div>
+    </aside>
+
+    <!-- Bottom Interactive Dock -->
+    <footer class="hud-bottom">
+      <div class="hint-banner" id="hint-banner">
+        Тяни по коту — <strong>мять как сквиш-желе</strong> • Тяни по фону — <strong>крутить 360°</strong> • Пробел — <strong>шлёпнуть желе!</strong>
+      </div>
+
+      <div class="dock glass">
+        <div class="mode-group" id="interaction-modes">
+          <button class="dock-btn active" data-mode="knead" title="Клавиша 1: Зажми и мни кота как мягкий сквиш">
+            <span class="dock-ico">🤲</span>
+            <span>Мять</span>
+          </button>
+          <button class="dock-btn" data-mode="poke" title="Клавиша 2: Быстро тыкай пальцем — пойдут волны желе!">
+            <span class="dock-ico">👆</span>
+            <span>Тыкать</span>
+          </button>
+          <button class="dock-btn" data-mode="stretch" title="Клавиша 3: Ухвати за щёчку, ушко или лапку и тяни!">
+            <span class="dock-ico">🤏</span>
+            <span>Тянуть</span>
+          </button>
+          <button class="dock-btn" data-mode="orbit" title="Клавиша 4: Свободное вращение 360°">
+            <span class="dock-ico">🔄</span>
+            <span>Крутить</span>
+          </button>
+        </div>
+
+        <div class="dock-divider"></div>
+
+        <div class="action-group">
+          <button id="btn-slam" class="dock-btn accent" title="Пробел: Подбросить и шлёпнуть кота как желе!">
+            <span class="dock-ico">🍮</span>
+            <span>Шлёпнуть!</span>
+          </button>
+          <button id="btn-jiggle" class="dock-btn" title="Потрясти всего кота волной желе">
+            <span class="dock-ico">〰️</span>
+            <span>Тряхнуть</span>
+          </button>
+          <button id="btn-reset" class="dock-btn" title="Клавиша R: Разгладить кота и сбросить камеру">
+            <span class="dock-ico">✨</span>
+            <span>Сброс</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
