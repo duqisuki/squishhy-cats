@@ -7,11 +7,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=Onest:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/index-DQL6AMBP.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Bk8KvAc4.css">
+    <script type="module" crossorigin src="./assets/index-FxLC4nxm.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BJ4ie6oM.css">
   </head>
   <body>
     <div id="canvas-wrap">
@@ -19,33 +19,37 @@
       <div id="fx-layer" aria-hidden="true"></div>
     </div>
 
-    <!-- Welcome Cat Selection Overlay ("squishhy cats") -->
+    <!-- Portrait Catalog Overlay ("squishhy cats") -->
     <section id="cat-selector" class="selector-overlay" aria-label="Cat selection">
       <div class="selector-shell">
-        <div class="selector-topbar">
-          <div class="selector-brand glass">
-            <span class="brand-dot"></span>
-            <span class="selector-brand-name">squishhy cats</span>
+        <header class="selector-topbar">
+          <div class="wordmark">
+            <span class="wordmark-mark" data-icon="brandMark"></span>
+            <span class="wordmark-text">squishhy cats</span>
           </div>
-          <div class="lang-pills glass" id="selector-lang-pills" role="group" aria-label="Language"></div>
-        </div>
+          <div class="lang-bar" id="selector-lang-pills" role="group" aria-label="Language"></div>
+        </header>
 
         <div class="selector-header">
-          <div class="selector-eyebrow" data-i18n="selectEyebrow">Интерактивная 3D сквиш-студия</div>
-          <h1 class="selector-heading" data-i18n="selectHeading">Выбери своего кота</h1>
-          <p class="selector-sub" data-i18n="selectSub">Крути 360°, тыкай в носик и мни как мягкое сквиш-желе</p>
+          <div class="selector-title-block">
+            <h1 class="selector-heading" data-i18n="selectHeading">Четыре кота в 3D</h1>
+            <p class="selector-sub" data-i18n="selectSub">Выберите модель, чтобы вращать, настраивать свет и мять как мягкое желе</p>
+          </div>
+          <div class="selector-meta" data-i18n="selectMeta">4 модели · 1:1 · HDRI</div>
         </div>
 
         <div id="cat-grid" class="cat-grid"></div>
       </div>
     </section>
 
-    <!-- Loading Overlay (only shown if user clicks a cat before GLB finishes preloading) -->
+    <!-- Quiet Loading Overlay -->
     <div id="loader" class="loader hidden">
-      <div class="loader-card">
-        <div class="loader-cat-icon">🐈‍⬛</div>
-        <h2 data-i18n="loadingTitle">Загружаем кота…</h2>
-        <p class="loader-sub" data-i18n="loadingSub">Модель 1-в-1 • Физика сквиш-желе</p>
+      <div class="loader-card surface">
+        <div class="loader-head">
+          <span class="loader-mark" data-icon="brandMark"></span>
+          <h2 data-i18n="loadingTitle">Загрузка модели</h2>
+        </div>
+        <p class="loader-sub" data-i18n="loadingSub">Геометрия 1:1 и физика сквиш-желе</p>
         <div class="progress-track">
           <div id="progress-fill" class="progress-fill"></div>
         </div>
@@ -53,49 +57,48 @@
       </div>
     </div>
 
-    <!-- Top Header Bar -->
+    <!-- Quiet Studio Top Bar -->
     <header class="hud-top">
-      <div class="brand-group">
-        <div class="brand-pill glass">
-          <span class="brand-dot"></span>
-          <div>
-            <div class="brand-title">squishhy cats</div>
-            <div class="brand-sub" id="active-cat-sub">Тостер • 1-в-1</div>
-          </div>
+      <div class="hud-left">
+        <div class="brand-bar surface">
+          <span class="wordmark-mark" data-icon="brandMark"></span>
+          <span class="brand-title">squishhy cats</span>
+          <span class="bar-sep" aria-hidden="true"></span>
+          <span class="brand-cat-index" id="active-cat-index">01</span>
+          <span class="brand-sub" id="active-cat-sub">Тостер</span>
         </div>
 
-        <button id="btn-switch-cat" class="icon-btn glass" data-i18n-title="selectSwitchTitle" title="Выбрать другого кота">
-          <span>🐾</span>
+        <button id="btn-switch-cat" class="ctrl-btn surface" type="button" data-i18n-title="selectSwitchTitle" title="Выбрать другого кота">
+          <span class="ico" data-icon="grid"></span>
           <span class="btn-label" data-i18n="selectSwitchBtn">Коты</span>
         </button>
       </div>
 
-      <div class="status-group">
-        <div class="mood-pill glass" id="mood-pill">
-          <span class="mood-emoji" id="mood-emoji">😼</span>
-          <div class="mood-meta">
-            <span class="mood-text" id="mood-text">Спокойный босс</span>
-            <span class="squish-count">
-              <span data-i18n="squishCounterLabel">Мятий и тыков:</span>
-              <strong id="squish-counter">0</strong>
-            </span>
-          </div>
+      <div class="hud-right">
+        <div class="status-bar surface" id="mood-pill">
+          <span class="status-dot" id="mood-dot" aria-hidden="true"></span>
+          <span class="mood-text" id="mood-text">Спокоен</span>
+          <span class="bar-sep" aria-hidden="true"></span>
+          <span class="squish-count">
+            <span class="squish-label" data-i18n="squishCounterLabel">Касания</span>
+            <strong id="squish-counter">0</strong>
+          </span>
         </div>
 
-        <button id="btn-compare" class="icon-btn glass" data-i18n-title="btnCompareTitle" title="Сравнить 3D-модель с реальным фото">
-          <span>📷</span>
-          <span class="btn-label" data-i18n="btnCompare">Фото 1-в-1</span>
+        <button id="btn-compare" class="ctrl-btn surface" type="button" data-i18n-title="btnCompareTitle" title="Сравнить 3D-модель с реальными фото">
+          <span class="ico" data-icon="image"></span>
+          <span class="btn-label" data-i18n="btnCompare">Фото</span>
         </button>
 
-        <div class="light-dropdown-wrap">
-          <button id="btn-hud-light" class="icon-btn glass" data-i18n-title="btnLightTitle" title="Выбрать студийное освещение">
-            <span id="hud-light-icon">✨</span>
+        <div class="dropdown-wrap light-dropdown-wrap">
+          <button id="btn-hud-light" class="ctrl-btn surface" type="button" data-i18n-title="btnLightTitle" title="Студийное освещение и угол света">
+            <span class="ico" id="hud-light-icon" data-icon="portrait"></span>
             <span id="hud-light-label" class="btn-label" data-i18n="btnLight">Свет</span>
           </button>
-          <div id="hud-light-menu" class="light-menu glass hidden">
-            <div id="hud-light-items" class="light-menu-items"></div>
-            <div class="light-menu-divider"></div>
-            <label class="light-angle-inline">
+          <div id="hud-light-menu" class="popover-menu light-menu surface hidden">
+            <div id="hud-light-items" class="popover-list"></div>
+            <div class="popover-divider"></div>
+            <label class="slider-row compact">
               <div class="slider-head">
                 <span data-i18n="slLightAngle">Угол света</span>
                 <strong id="val-hud-light-angle">0°</strong>
@@ -105,94 +108,91 @@
           </div>
         </div>
 
-        <div class="lang-dropdown-wrap">
-          <button id="btn-hud-lang" class="icon-btn glass" title="Language">
-            <span id="hud-lang-flag">🌐</span>
-            <span id="hud-lang-code" class="btn-label">RU</span>
+        <div class="dropdown-wrap lang-dropdown-wrap">
+          <button id="btn-hud-lang" class="ctrl-btn surface" type="button" title="Language">
+            <span class="ico" data-icon="globe"></span>
+            <span id="hud-lang-code" class="btn-label mono-code">RU</span>
           </button>
-          <div id="hud-lang-menu" class="lang-menu glass hidden"></div>
+          <div id="hud-lang-menu" class="popover-menu lang-menu surface hidden"></div>
         </div>
 
-        <button id="btn-audio" class="icon-btn glass active" data-i18n-title="btnAudioTitle" title="Включить / выключить звук">
-          <span id="audio-icon">🔊</span>
+        <button id="btn-audio" class="ctrl-btn icon-only surface active" type="button" data-i18n-title="btnAudioTitle" title="Включить или выключить звук">
+          <span class="ico" id="audio-icon" data-icon="volume2"></span>
         </button>
 
-        <button id="btn-snapshot" class="icon-btn glass" data-i18n-title="btnSnapshotTitle" title="Сохранить скриншот кота в PNG">
-          <span>📸</span>
+        <button id="btn-snapshot" class="ctrl-btn icon-only surface" type="button" data-i18n-title="btnSnapshotTitle" title="Сохранить снимок в PNG">
+          <span class="ico" data-icon="camera"></span>
         </button>
 
-        <button id="btn-drawer" class="icon-btn glass" data-i18n-title="btnPhysicsTitle" title="Настройки физики желе и света">
-          <span>🎛️</span>
-          <span class="btn-label" data-i18n="btnPhysics">Физика</span>
+        <button id="btn-drawer" class="ctrl-btn surface" type="button" data-i18n-title="btnPhysicsTitle" title="Настройки физики, материала и камеры">
+          <span class="ico" data-icon="sliders"></span>
+          <span class="btn-label" data-i18n="btnPhysics">Студия</span>
         </button>
       </div>
     </header>
 
-    <!-- Collapsible Photo Compare Widget -->
-    <aside id="compare-card" class="compare-card glass hidden">
-      <div class="card-head">
-        <span data-i18n="compareTitle">Сравнение 1-в-1 с фото</span>
-        <button id="btn-compare-close" class="mini-close" aria-label="Close">✕</button>
+    <!-- Collapsible Reference Photo Card -->
+    <aside id="compare-card" class="side-panel compare-card surface hidden">
+      <div class="panel-head">
+        <span data-i18n="compareTitle">Фотографии модели</span>
+        <button id="btn-compare-close" class="mini-close" type="button" aria-label="Close">
+          <span class="ico" data-icon="x"></span>
+        </button>
       </div>
-      <div class="compare-tabs">
-        <button class="compare-tab active" data-src="./refs/cat_front.jpg" data-i18n="compareFront">Спереди</button>
-        <button class="compare-tab" data-src="./refs/cat_three_quarter.jpg" data-i18n="compareThreeQuarter">3/4</button>
-        <button class="compare-tab" data-src="./refs/cat_top.jpg" data-i18n="compareTop">Сверху</button>
+      <div class="seg-tabs compare-tabs">
+        <button class="compare-tab active" type="button" data-src="./refs/cat_front.jpg" data-i18n="compareFront">Фото 1</button>
+        <button class="compare-tab" type="button" data-src="./refs/cat_three_quarter.jpg" data-i18n="compareThreeQuarter">Фото 2</button>
+        <button class="compare-tab" type="button" data-src="./refs/cat_top.jpg" data-i18n="compareTop">Фото 3</button>
       </div>
       <div class="compare-img-wrap">
-        <img id="compare-img" src="./refs/cat_front.jpg" alt="Original cat photo" />
+        <img id="compare-img" src="./refs/cat_front.jpg" alt="Reference cat photograph" />
       </div>
-      <div class="compare-notes">
-        <span data-i18n="compareNote1">✓ Белый подбородок и V-пятно</span>
-        <span data-i18n="compareNote2">✓ Белый пальчик на правой лапке</span>
-        <span data-i18n="compareNote3">✓ Длинные вытянутые лапки и усы</span>
-      </div>
+      <ul class="compare-notes"></ul>
     </aside>
 
-    <!-- Collapsible Physics & Visual Settings Drawer -->
-    <aside id="settings-drawer" class="settings-drawer glass hidden">
-      <div class="card-head">
-        <span data-i18n="drawerTitle">Настройки сквиш-желе</span>
-        <button id="btn-drawer-close" class="mini-close" aria-label="Close">✕</button>
+    <!-- Collapsible Studio Settings Drawer -->
+    <aside id="settings-drawer" class="side-panel settings-drawer surface hidden">
+      <div class="panel-head">
+        <span data-i18n="drawerTitle">Настройки студии</span>
+        <button id="btn-drawer-close" class="mini-close" type="button" aria-label="Close">
+          <span class="ico" data-icon="x"></span>
+        </button>
       </div>
 
-      <div class="section-label" data-i18n="secPhysics">Пресет физики</div>
+      <div class="section-label" data-i18n="secPhysics">Физика</div>
       <div class="chip-grid" id="physics-presets">
-        <button class="chip active" data-preset="jelly" data-i18n="presetJelly">🍮 Желе</button>
-        <button class="chip" data-preset="mochi" data-i18n="presetMochi">🍡 Моти-сквиш</button>
-        <button class="chip" data-preset="trampoline" data-i18n="presetTrampoline">🫧 Гипер-батут</button>
-        <button class="chip" data-preset="plush" data-i18n="presetPlush">🐾 Нежный кот</button>
+        <button class="chip active" type="button" data-preset="jelly" data-i18n="presetJelly">Желе</button>
+        <button class="chip" type="button" data-preset="mochi" data-i18n="presetMochi">Моти</button>
+        <button class="chip" type="button" data-preset="trampoline" data-i18n="presetTrampoline">Батут</button>
+        <button class="chip" type="button" data-preset="plush" data-i18n="presetPlush">Мягкий</button>
       </div>
 
-      <div class="section-label" data-i18n="secMaterial">Материал кота</div>
+      <div class="section-label" data-i18n="secMaterial">Материал</div>
       <div class="chip-grid three" id="material-modes">
-        <button class="chip active" data-mat="realistic" data-i18n="matRealistic">🐈‍⬛ Реализм</button>
-        <button class="chip" data-mat="gummy" data-i18n="matGummy">🍇 Мармелад</button>
-        <button class="chip" data-mat="mochi" data-i18n="matMochi">☁️ Моти</button>
+        <button class="chip active" type="button" data-mat="realistic" data-i18n="matRealistic">Реализм</button>
+        <button class="chip" type="button" data-mat="gummy" data-i18n="matGummy">Мармелад</button>
+        <button class="chip" type="button" data-mat="mochi" data-i18n="matMochi">Моти</button>
       </div>
 
-      <div class="section-label" data-i18n="secEnv">Освещение и сцена</div>
+      <div class="section-label" data-i18n="secEnv">Освещение</div>
       <div class="chip-grid" id="env-modes">
-        <button class="chip active" data-env="portrait" data-i18n="envPortrait">✨ Портрет</button>
-        <button class="chip" data-env="sunset" data-i18n="envSunset">🌅 Закат</button>
-        <button class="chip" data-env="window" data-i18n="envWindow">☀️ Утро</button>
-        <button class="chip" data-env="neon" data-i18n="envNeon">🌌 Неон</button>
-      </div>
-
-      <div class="sliders-block light-angle-block">
-        <label class="slider-row">
-          <div class="slider-head"><span data-i18n="slLightAngle">Угол света</span><strong id="val-light-angle">0°</strong></div>
-          <input id="sl-light-angle" type="range" min="0" max="360" step="1" value="0" />
-        </label>
+        <button class="chip active" type="button" data-env="portrait" data-i18n="envPortrait">Портрет</button>
+        <button class="chip" type="button" data-env="sunset" data-i18n="envSunset">Закат</button>
+        <button class="chip" type="button" data-env="window" data-i18n="envWindow">Утро</button>
+        <button class="chip" type="button" data-env="neon" data-i18n="envNeon">Неон</button>
       </div>
 
       <div class="sliders-block">
         <label class="slider-row">
-          <div class="slider-head"><span data-i18n="slJelliness">Желейность (амплитуда)</span><strong id="val-jelliness">1.05</strong></div>
+          <div class="slider-head"><span data-i18n="slLightAngle">Угол света</span><strong id="val-light-angle">0°</strong></div>
+          <input id="sl-light-angle" type="range" min="0" max="360" step="1" value="0" />
+        </label>
+        <label class="slider-row">
+          <div class="slider-head"><span data-i18n="slJelliness">Мягкость</span><strong id="val-jelliness">1.05</strong></div>
           <input id="sl-jelliness" type="range" min="0.3" max="2.0" step="0.05" value="1.05" />
         </label>
         <label class="slider-row">
-          <div class="slider-head"><span data-i18n="slBounciness">Упругость (колебания)</span><strong id="val-bounciness">0.90</strong></div>
+          <div class="slider-head"><span data-i18n="slBounciness">Упругость</span><strong id="val-bounciness">0.90</strong></div>
           <input id="sl-bounciness" type="range" min="0.2" max="1.4" step="0.05" value="0.90" />
         </label>
         <label class="slider-row">
@@ -203,66 +203,72 @@
 
       <div class="toggles-block">
         <label class="toggle-row">
-          <span data-i18n="toggleCushion">Цветочная подушка (как на фото)</span>
-          <input id="chk-cushion" type="checkbox" checked />
+          <span data-i18n="toggleCushion">Цветочная подушка</span>
+          <input id="chk-cushion" class="switch-input" type="checkbox" checked />
         </label>
         <label class="toggle-row">
-          <span data-i18n="toggleEyetrack">Взгляд кота следит за курсором</span>
-          <input id="chk-eyetrack" type="checkbox" checked />
+          <span data-i18n="toggleEyetrack">Отклик головы на курсор</span>
+          <input id="chk-eyetrack" class="switch-input" type="checkbox" checked />
         </label>
       </div>
 
-      <div class="section-label" data-i18n="secCameras">Ракурсы камеры</div>
+      <div class="section-label" data-i18n="secCameras">Камера</div>
       <div class="chip-grid three" id="camera-views">
-        <button class="chip" data-view="hero" data-i18n="camHero">Общий</button>
-        <button class="chip" data-view="face" data-i18n="camFace">Мордочка</button>
-        <button class="chip" data-view="paw" data-i18n="camPaw">Белый пальчик</button>
-        <button class="chip" data-view="top" data-i18n="camTop">Сверху</button>
-        <button class="chip" data-view="side" data-i18n="camSide">Сбоку</button>
-        <button class="chip" data-view="under" data-i18n="camUnder">Лапки снизу</button>
+        <button class="chip" type="button" data-view="hero" data-i18n="camHero">Общий</button>
+        <button class="chip" type="button" data-view="face" data-i18n="camFace">Мордочка</button>
+        <button class="chip" type="button" data-view="paw" data-i18n="camPaw">Лапки</button>
+        <button class="chip" type="button" data-view="top" data-i18n="camTop">Сверху</button>
+        <button class="chip" type="button" data-view="side" data-i18n="camSide">Сбоку</button>
+        <button class="chip" type="button" data-view="under" data-i18n="camUnder">Снизу</button>
       </div>
     </aside>
 
-    <!-- Bottom Interactive Dock -->
+    <!-- Quiet Bottom Studio Control Dock -->
     <footer class="hud-bottom">
-      <div class="hint-banner" id="hint-banner" data-i18n-html="hintHtml">
-        Тяни по коту — <strong>мять как сквиш-желе</strong> • Тяни по фону — <strong>крутить 360°</strong> • Пробел — <strong>шлёпнуть желе!</strong>
+      <div class="hint-caption" id="hint-banner" data-i18n="hintText">
+        Тяните по коту, чтобы мять · по фону, чтобы вращать 360°
       </div>
 
-      <div class="dock glass">
+      <div class="dock surface">
         <div class="mode-group" id="interaction-modes">
-          <button class="dock-btn active" data-mode="knead" data-i18n-title="modeKneadTitle" title="Клавиша 1: Зажми и мни кота">
-            <span class="dock-ico">🤲</span>
+          <button class="dock-btn active" type="button" data-mode="knead" data-i18n-title="modeKneadTitle" title="Мять кота как мягкое желе (1)">
+            <span class="ico" data-icon="knead"></span>
             <span data-i18n="modeKnead">Мять</span>
+            <kbd class="keycap">1</kbd>
           </button>
-          <button class="dock-btn" data-mode="poke" data-i18n-title="modePokeTitle" title="Клавиша 2: Быстро тыкай пальцем">
-            <span class="dock-ico">👆</span>
+          <button class="dock-btn" type="button" data-mode="poke" data-i18n-title="modePokeTitle" title="Быстрые нажатия с волнами желе (2)">
+            <span class="ico" data-icon="poke"></span>
             <span data-i18n="modePoke">Тыкать</span>
+            <kbd class="keycap">2</kbd>
           </button>
-          <button class="dock-btn" data-mode="stretch" data-i18n-title="modeStretchTitle" title="Клавиша 3: Ухвати и тяни">
-            <span class="dock-ico">🤏</span>
+          <button class="dock-btn" type="button" data-mode="stretch" data-i18n-title="modeStretchTitle" title="Захватить и потянуть участок (3)">
+            <span class="ico" data-icon="stretch"></span>
             <span data-i18n="modeStretch">Тянуть</span>
+            <kbd class="keycap">3</kbd>
           </button>
-          <button class="dock-btn" data-mode="orbit" data-i18n-title="modeOrbitTitle" title="Клавиша 4: Свободное вращение">
-            <span class="dock-ico">🔄</span>
+          <button class="dock-btn" type="button" data-mode="orbit" data-i18n-title="modeOrbitTitle" title="Свободное вращение камеры (4)">
+            <span class="ico" data-icon="orbit"></span>
             <span data-i18n="modeOrbit">Крутить</span>
+            <kbd class="keycap">4</kbd>
           </button>
         </div>
 
-        <div class="dock-divider"></div>
+        <div class="dock-divider" aria-hidden="true"></div>
 
         <div class="action-group">
-          <button id="btn-slam" class="dock-btn accent" data-i18n-title="actSlamTitle" title="Пробел: Подбросить и шлёпнуть кота">
-            <span class="dock-ico">🍮</span>
-            <span data-i18n="actSlam">Шлёпнуть!</span>
+          <button id="btn-slam" class="dock-btn primary" type="button" data-i18n-title="actSlamTitle" title="Подбросить и шлёпнуть (Space)">
+            <span class="ico" data-icon="slam"></span>
+            <span data-i18n="actSlam">Шлёпнуть</span>
+            <kbd class="keycap on-primary">Space</kbd>
           </button>
-          <button id="btn-jiggle" class="dock-btn" data-i18n-title="actJiggleTitle" title="Потрясти всего кота волной желе">
-            <span class="dock-ico">〰️</span>
+          <button id="btn-jiggle" class="dock-btn" type="button" data-i18n-title="actJiggleTitle" title="Пропустить волну по всей модели">
+            <span class="ico" data-icon="jiggle"></span>
             <span data-i18n="actJiggle">Тряхнуть</span>
           </button>
-          <button id="btn-reset" class="dock-btn" data-i18n-title="actResetTitle" title="Клавиша R: Разгладить кота">
-            <span class="dock-ico">✨</span>
+          <button id="btn-reset" class="dock-btn" type="button" data-i18n-title="actResetTitle" title="Вернуть форму и камеру (R)">
+            <span class="ico" data-icon="reset"></span>
             <span data-i18n="actReset">Сброс</span>
+            <kbd class="keycap">R</kbd>
           </button>
         </div>
       </div>
