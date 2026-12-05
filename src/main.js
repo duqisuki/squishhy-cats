@@ -2,6 +2,7 @@ import './styles.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { SquishyJellyEngine } from './jellyEngine.js';
 import { CatAudioEngine } from './catAudio.js';
@@ -101,42 +102,42 @@ const CAT_ROSTER = [
 const ENVIRONMENTS = {
   cozy: {
     bgTop: '#241e1d',
-    bgBot: '#110f12',
-    keyColor: 0xfff1e0,
-    keyInt: 2.05,
-    fillColor: 0xb7d2ff,
-    fillInt: 0.92,
-    rimColor: 0xffcfa6,
-    rimInt: 2.15,
-    hemiSky: 0xffe6cc,
-    hemiGround: 0x221d24,
-    hemiInt: 0.56,
+    bgBot: '#0f0d11',
+    keyColor: 0xfff3e4,
+    keyInt: 2.35,
+    fillColor: 0xb7d4ff,
+    fillInt: 0.72,
+    rimColor: 0xffd7b5,
+    rimInt: 2.25,
+    hemiSky: 0xffe9d4,
+    hemiGround: 0x1d1920,
+    hemiInt: 0.42,
   },
   neon: {
     bgTop: '#191430',
     bgBot: '#090912',
-    keyColor: 0xe6e0ff,
-    keyInt: 1.9,
+    keyColor: 0xeae4ff,
+    keyInt: 2.1,
     fillColor: 0x56d8ff,
-    fillInt: 1.4,
+    fillInt: 1.25,
     rimColor: 0xff6bd6,
-    rimInt: 2.75,
+    rimInt: 2.8,
     hemiSky: 0xb19cff,
     hemiGround: 0x161224,
-    hemiInt: 0.62,
+    hemiInt: 0.50,
   },
   daylight: {
     bgTop: '#cfd8e4',
     bgBot: '#94a0b2',
     keyColor: 0xffffff,
-    keyInt: 2.15,
+    keyInt: 2.35,
     fillColor: 0xdceaff,
-    fillInt: 1.05,
+    fillInt: 0.92,
     rimColor: 0xffffff,
     rimInt: 1.85,
     hemiSky: 0xffffff,
     hemiGround: 0x5c6473,
-    hemiInt: 0.78,
+    hemiInt: 0.65,
   },
 };
 
@@ -203,20 +204,22 @@ const renderer = new THREE.WebGLRenderer({
   preserveDrawingBuffer: true,
   powerPreference: 'high-performance',
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.96;
+// Exact Blender 5.3 AgX color management for rich photorealistic fur & crisp highlights!
+renderer.toneMapping = THREE.AgXToneMapping !== undefined ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.04;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
 const scene = new THREE.Scene();
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 const roomEnv = new RoomEnvironment();
 scene.environment = pmrem.fromScene(roomEnv, 0.04).texture;
-scene.environmentIntensity = 0.42;
+scene.environmentIntensity = 0.48;
 roomEnv.dispose();
 
 function makeBackdropTexture(topHex, botHex) {
@@ -332,10 +335,28 @@ function applyEnvironment(envKey) {
 applyEnvironment('cozy');
 
 // =========================================================================
-// Multi-Cat GLB Loader & Cache (Toaster, Tigra, Pinky, Yen-Yen!)
+// Multi-Cat Ultra-HD Draco GLB Loader & Cache (Toaster, Tigra, Pinky, Yen-Yen!)
 // =========================================================================
 const audio = new CatAudioEngine();
+const dracoLoader = new DRACOLoader();
+dracoLoader.setDecoderPath('./draco/');
+dracoLoader.preload();
+
 const loader = new GLTFLoader();
+loader.setDRACOLoader(dracoLoader);
+
+function enhanceTextureAnisotropy(mat) {
+  if (!mat) return;
+  for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap']) {
+    const tex = mat[key];
+    if (tex && tex.isTexture) {
+      tex.anisotropy = maxAniso;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.needsUpdate = true;
+    }
+  }
+}
 
 function setProgress(pct, text) {
   progressFill.style.width = `${pct}%`;
@@ -353,9 +374,10 @@ async function ensureCushionLoaded() {
       o.receiveShadow = true;
       o.castShadow = true;
       if (o.material && o.material.isMeshStandardMaterial) {
+        enhanceTextureAnisotropy(o.material);
         o.material.color.setHex(0xb8a89c);
         o.material.roughness = 0.94;
-        o.material.envMapIntensity = 0.32;
+        o.material.envMapIntensity = 0.30;
         o.material.needsUpdate = true;
       }
     }
@@ -386,6 +408,10 @@ async function loadCatRig(cfg, showProgress = false) {
 
   const root = gltf.scene;
   root.name = `CatRig_${cfg.id}`;
+  root.visible = false;
+  scene.add(root);
+
+  const engine = new SquishyJellyEngine(root, cfg.id);
   const meshes = [];
   let bodyMesh = null;
   let realisticMat = null;
@@ -401,16 +427,22 @@ async function loadCatRig(cfg, showProgress = false) {
     const n = obj.name.toLowerCase();
     const mat = obj.material;
     if (mat && mat.isMeshStandardMaterial) {
+      enhanceTextureAnisotropy(mat);
+
       if (n.includes('body') || n.includes('torso') || n.includes('hunyuan') || n.includes('material') || obj.geometry.attributes.position.count > 5000) {
         bodyMesh = obj;
-        mat.envMapIntensity = cfg.envIntensity;
-        mat.roughness = cfg.roughness;
-        mat.needsUpdate = true;
+        mat.envMapIntensity = cfg.envIntensity + 0.10;
+        mat.roughness = Math.max(0.68, cfg.roughness - 0.08);
+        if (mat.normalMap) {
+          mat.normalScale = new THREE.Vector2(0.55, 0.55);
+        }
+        engine.patchMaterial(mat, obj);
         realisticMat = mat;
 
         gummyMat = new THREE.MeshPhysicalMaterial({
           map: mat.map,
           normalMap: mat.normalMap,
+          normalScale: new THREE.Vector2(0.25, 0.25),
           color: new THREE.Color(0xc4b0f8),
           roughness: 0.08,
           metalness: 0.02,
@@ -425,9 +457,12 @@ async function loadCatRig(cfg, showProgress = false) {
           sheenColor: new THREE.Color(0xdccfff),
           envMapIntensity: 1.35,
         });
+        engine.patchMaterial(gummyMat, obj);
 
         mochiMat = new THREE.MeshPhysicalMaterial({
           map: mat.map,
+          normalMap: mat.normalMap,
+          normalScale: new THREE.Vector2(0.35, 0.35),
           color: new THREE.Color(0xf3ece6),
           roughness: 0.84,
           metalness: 0.0,
@@ -437,13 +472,13 @@ async function loadCatRig(cfg, showProgress = false) {
           clearcoat: 0.05,
           envMapIntensity: 0.58,
         });
+        engine.patchMaterial(mochiMat, obj);
+      } else {
+        // Whiskers & accessories deform in exact lockstep on GPU too!
+        engine.patchMaterial(mat, obj);
       }
     }
   });
-
-  root.visible = false;
-  scene.add(root);
-  const engine = new SquishyJellyEngine(root, cfg.id);
 
   const rig = {
     id: cfg.id,
@@ -734,6 +769,7 @@ const dragCurrentWorld = new THREE.Vector3();
 let isPointerDownOnCat = false;
 let activePointerId = null;
 let lastPopupTime = 0;
+let lastHoverRayTime = 0;
 
 function updatePointerNDC(e) {
   const rect = canvas.getBoundingClientRect();
@@ -839,6 +875,9 @@ canvas.addEventListener('pointermove', (e) => {
   }
 
   if (selectorOverlay.classList.contains('hidden') && interactionMode !== 'orbit' && activeRig) {
+    const nowMs = performance.now();
+    if (nowMs - lastHoverRayTime < 30) return;
+    lastHoverRayTime = nowMs;
     const hit = raycastCat();
     if (hit) {
       canvas.classList.add('on-cat');
